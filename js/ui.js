@@ -109,8 +109,11 @@ function openSettings(){
       <input id="s-gkey" type="password" value="${esc(getGeminiKey())}" placeholder="AIzaSy... (stockée uniquement sur cet appareil)" style="margin-top:4px">
       <label>Modèle d’analyse photo IA</label>
       <select id="s-gmod">
-        <option value="gemini-2.5-flash" ${getGeminiModel()==='gemini-2.5-flash'?'selected':''}>Gemini 2.5 Flash (Rapide · quota gratuit élevé)</option>
-        <option value="gemini-2.5-pro" ${getGeminiModel()==='gemini-2.5-pro'?'selected':''}>Gemini 2.5 Pro (Précision & raisonnement max)</option>
+        <option value="gemini-4-hydrogen" ${getGeminiModel()==='gemini-4-hydrogen'?'selected':''}>Gemini 4 Hydrogen (Recommandé · Rapide & précis)</option>
+        <option value="gemini-4-neon" ${getGeminiModel()==='gemini-4-neon'?'selected':''}>Gemini 4 Neon (Équilibré & détaillé)</option>
+        <option value="gemini-4-carbon" ${getGeminiModel()==='gemini-4-carbon'?'selected':''}>Gemini 4 Carbon (Raisonnement maximal)</option>
+        <option value="gemini-4-argon" ${getGeminiModel()==='gemini-4-argon'?'selected':''}>Gemini 4 Argon (Rapide avancé)</option>
+        <option value="gemini-3.8-flash" ${getGeminiModel()==='gemini-3.8-flash'?'selected':''}>Gemini 3.8 Flash (Compatibilité)</option>
       </select>
     </div>
     <div class="row" style="margin-top:14px;justify-content:space-between">

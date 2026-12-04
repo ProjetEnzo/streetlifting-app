@@ -104,9 +104,30 @@ Règles :
     const err=new Error(msg);err.status=res.status;throw err;
   }
   const data=await res.json();
-  const txt=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';
+  const parts=data?.candidates?.[0]?.content?.parts||[];
+  const txt=parts.filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
   const clean=txt.replace(/^```json\s*/i,'').replace(/```\s*$/,'').trim();
-  return JSON.parse(clean);
+  const jsonMatch=clean.match(/\{[\s\S]*\}/);
+  return JSON.parse(jsonMatch?jsonMatch[0]:clean);
+}
+
+// Découverte dynamique des modèles autorisés sur la clé API si un identifiant exact varie (ex: suffixe -preview)
+async function discoverBestModel(key,excludeModel){
+  try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+    if(!res.ok)return null;
+    const data=await res.json();
+    const names=(data.models||[])
+      .filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent'))
+      .map(m=>String(m.name||'').replace(/^models\//,''))
+      .filter(n=>n&&n!==excludeModel&&!n.includes('tts')&&!n.includes('embedding')&&!n.includes('imagen'));
+    const prefs=['hydrogen','neon','argon','carbon','3.8-flash','3.7-flash','3.6-flash','flash'];
+    for(const p of prefs){
+      const hit=names.find(n=>n.toLowerCase().includes(p));
+      if(hit)return hit;
+    }
+    return names[0]||null;
+  }catch(e){return null}
 }
 
 async function analyzeMealPhoto(){
@@ -125,9 +146,12 @@ async function analyzeMealPhoto(){
     try{
       parsed=await callGeminiVision(chosenModel,key,aiState.imgBase64,aiState.hint);
     }catch(err){
-      if(chosenModel!=='gemini-2.5-flash'&&(err.status===429||err.status===403||err.status===404)){
-        parsed=await callGeminiVision('gemini-2.5-flash',key,aiState.imgBase64,aiState.hint);
-        toast('Quota Pro atteint → bascule auto sur Gemini Flash');
+      if(err.status===404||err.status===429||err.status===403||err.status===400){
+        const alt=await discoverBestModel(key,chosenModel);
+        if(alt){
+          parsed=await callGeminiVision(alt,key,aiState.imgBase64,aiState.hint);
+          toast('Analyse effectuée avec '+alt);
+        }else throw err;
       }else throw err;
     }
     const items=(parsed.items||[]).map(it=>{
@@ -281,8 +305,11 @@ function renderAiModal(){
 
     <div class="row" style="margin-top:10px;justify-content:space-between">
       <select id="ai-mod" onchange="setAiModel(this.value)" style="flex:1 1 170px;font-size:13px;padding:7px 9px">
-        <option value="gemini-2.5-flash" ${mod==='gemini-2.5-flash'?'selected':''}>Gemini 2.5 Flash (Rapide)</option>
-        <option value="gemini-2.5-pro" ${mod==='gemini-2.5-pro'?'selected':''}>Gemini 2.5 Pro (Précision max)</option>
+        <option value="gemini-4-hydrogen" ${mod==='gemini-4-hydrogen'?'selected':''}>Gemini 4 Hydrogen (Défaut)</option>
+        <option value="gemini-4-neon" ${mod==='gemini-4-neon'?'selected':''}>Gemini 4 Neon (Équilibré)</option>
+        <option value="gemini-4-carbon" ${mod==='gemini-4-carbon'?'selected':''}>Gemini 4 Carbon (Max)</option>
+        <option value="gemini-4-argon" ${mod==='gemini-4-argon'?'selected':''}>Gemini 4 Argon</option>
+        <option value="gemini-3.8-flash" ${mod==='gemini-3.8-flash'?'selected':''}>Gemini 3.8 Flash</option>
       </select>
       <button class="btn" type="button" onclick="analyzeMealPhoto()" ${aiState.loading?'disabled':''}>${aiState.loading?'Analyse IA…':'Analyser ✨'}</button>
     </div>

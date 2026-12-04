@@ -1,6 +1,6 @@
 // État, localStorage et calculs partagés (1RM, séances, totaux, poids, objectifs)
 const $=s=>document.querySelector(s),LS='sl_tracker_v1',LS_GEMINI_KEY='sl_gemini_key';
-const DEF_TG={k:2400,p:150,c:292,l:70},DEF_EXO_URL='https://apps.apple.com/app/id6450993070',DEF_GEMINI_MODEL='gemini-2.5-flash';
+const DEF_TG={k:2400,p:150,c:292,l:70},DEF_EXO_URL='https://apps.apple.com/app/id6450993070',DEF_GEMINI_MODEL='gemini-4-hydrogen';
 const localISO=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>localISO();
 function addDays(iso,delta){const [y,m,d]=iso.split('-').map(Number);const dt=new Date(y,m-1,d+delta);return localISO(dt)}
@@ -32,7 +32,7 @@ function load(){
       s.settings=Object.assign({targetW:70,tg:{...DEF_TG},exoUrl:DEF_EXO_URL,geminiModel:DEF_GEMINI_MODEL},parsed.settings||{});
       s.settings.tg=Object.assign({...DEF_TG},s.settings.tg||{});
       if(!s.settings.exoUrl)s.settings.exoUrl=DEF_EXO_URL;
-      if(!s.settings.geminiModel)s.settings.geminiModel=DEF_GEMINI_MODEL;
+      if(!s.settings.geminiModel||s.settings.geminiModel.startsWith('gemini-2.5'))s.settings.geminiModel=DEF_GEMINI_MODEL;
       return s;
     }
   }catch(e){}

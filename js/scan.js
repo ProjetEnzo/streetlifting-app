@@ -333,7 +333,7 @@ function renderAiModal(){
               <div class="row" style="gap:4px;flex-wrap:nowrap">
                 <input type="number" step="5" value="${it.grams}" style="width:68px;padding:5px 6px;text-align:right" oninput="updateAiItemGrams(${i},this.value)" aria-label="Grammes">
                 <span class="mut-sm">g</span>
-                <button type="button" class="btn d sm" onclick="removeAiItem(${i})" aria-label="Retirer">×</button>
+                <button type="button" class="btn d sq" onclick="removeAiItem(${i})" aria-label="Retirer">${IC.trash}</button>
               </div>
             </div>`;
           }).join('')}

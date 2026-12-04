@@ -21,9 +21,9 @@ function foodList(){
         <div class="mut-sm">${Math.round(x.k)} kcal · P ${x.p}g · G ${x.c}g · L ${x.l}g</div>
       </div>
       <div class="row" style="gap:5px;flex-wrap:nowrap">
-        <button class="btn o sm" onclick="pushFood({...S.food['${nutDate}'][${i}]})" title="Dupliquer">+</button>
-        <button class="btn o sm" onclick="editFood(${i})" title="Modifier">✎</button>
-        <button class="btn d sm" onclick="delFood(${i})" aria-label="Retirer">×</button>
+        <button class="btn o sq" onclick="pushFood({...S.food['${nutDate}'][${i}]})" title="Dupliquer" aria-label="Dupliquer">${IC.plus}</button>
+        <button class="btn o sq" onclick="editFood(${i})" title="Modifier" aria-label="Modifier">${IC.edit}</button>
+        <button class="btn d sq" onclick="delFood(${i})" title="Supprimer" aria-label="Retirer">${IC.trash}</button>
       </div>
     </div>`;
   }).join('')||`<div class="mut">Aucun aliment enregistré le ${fmtDate(nutDate)}.</div>`;

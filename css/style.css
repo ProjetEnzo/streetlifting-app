@@ -189,10 +189,22 @@ input,select,textarea{font-size:16px}
   color:var(--t);box-shadow:none;
 }
 .btn.o:hover{border-color:var(--bd-strong);background:rgba(139,92,246,.1)}
-.btn.d{background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.25);color:#FDA4AF;padding:6px 9px;box-shadow:none}
-.btn.d:hover{background:rgba(244,63,94,.16);border-color:rgba(244,63,94,.5)}
+.btn.d{background:rgba(244,63,94,.06);border:1px solid rgba(244,63,94,.22);color:#FB7185;padding:6px 10px;box-shadow:none}
+.btn.d:hover{background:rgba(244,63,94,.14);border-color:rgba(244,63,94,.45)}
 .btn.ok{background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.48);color:#6EE7B7;box-shadow:0 0 14px rgba(16,185,129,.16)}
 .btn.icon-btn{width:34px;height:34px;padding:0;border-radius:10px}
+.btn.sq{width:31px;height:31px;padding:0;border-radius:9px;flex:none}
+.btn.undo-btn{
+  width:38px;height:38px;padding:0;border-radius:11px;flex:none;
+  background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.26);color:#DDD6FE;box-shadow:none;
+}
+.btn.undo-btn:active{background:rgba(139,92,246,.22);color:#fff}
+.ic{
+  width:15px;height:15px;stroke:currentColor;fill:none;
+  stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+  display:block;flex:none;
+}
+.btn.undo-btn .ic{width:16px;height:16px}
 
 input,select{
   background:rgba(6,6,11,.85);

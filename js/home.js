@@ -219,7 +219,7 @@ function render(){
           <div class="mut-sm">Lance EXO sur iPhone (App Store → « Ouvrir », ou lien Raccourci iOS personnalisé).</div>
         </div>
         <div class="row" style="gap:6px">
-          <button class="btn o sm" onclick="editExoUrl()" title="Configurer le lien EXO" aria-label="Configurer le lien EXO">✎</button>
+          <button class="btn o sq" style="width:38px;height:38px;border-radius:11px" onclick="editExoUrl()" title="Configurer le lien EXO" aria-label="Configurer le lien EXO">${IC.edit}</button>
           <a class="btn" href="${esc(getExoUrl())}" target="_blank" rel="noopener noreferrer">Ouvrir EXO ↗</a>
         </div>
       </div>

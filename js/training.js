@@ -375,14 +375,14 @@ function exCard(ex){
             <h3>${esc(ex.name)}${isPR?'<span class="pr">PR ★</span>':''}</h3>
             <div class="row" style="gap:6px;margin:5px 0 4px">
               <span class="tag ${isDone?'ok':''}">${isDone&&doneN<targetN?`Validé (${doneN}/${targetN}) ✓`:`${doneN}/${targetN} séries${isDone?' ✓':''}`}</span>
-              <button class="btn o sm" style="padding:2.5px 7.5px;font-size:11px" onclick="startRestById('${ex.id}')" title="Lancer le minuteur de repos">⏱ ${esc(ex.rest)}</button>
+              <button class="btn o sm" style="padding:3px 8px;font-size:11px;gap:4px" onclick="startRestById('${ex.id}')" title="Lancer le minuteur de repos">${IC.clock}<span>${esc(ex.rest)}</span></button>
               ${otherDays.length?`<span class="mut-sm" style="font-size:11px">+ ${esc(otherDays.join(', '))}</span>`:''}
             </div>
           </div>
           <div class="ex-actions">
-            <button class="btn ${isDone?'ok':'o'} sm" onclick="toggleExDone('${ex.id}')" title="${isDone?'Retirer la validation':'Valider cet exercice'}">${isDone?'✓ Validé':'✓ Valider'}</button>
-            <button class="btn o sm" onclick="openAdd('${ex.id}')" title="Modifier / changer les jours" aria-label="Modifier">✎</button>
-            <button class="btn d sm" onclick="delEx('${ex.id}')" title="Retirer de ${DAYS[day]}" aria-label="Retirer">🗑</button>
+            <button class="btn ${isDone?'ok':'o'} sm" style="height:31px" onclick="toggleExDone('${ex.id}')" title="${isDone?'Retirer la validation':'Valider cet exercice'}">${isDone?'✓ Validé':'✓ Valider'}</button>
+            <button class="btn o sq" onclick="openAdd('${ex.id}')" title="Modifier / changer les jours" aria-label="Modifier">${IC.edit}</button>
+            <button class="btn d sq" onclick="delEx('${ex.id}')" title="Retirer de ${DAYS[day]}" aria-label="Retirer">${IC.trash}</button>
           </div>
         </div>
         <div class="mut-sm">${esc(ex.sets)} · ${esc(ex.goal)}</div>
@@ -404,7 +404,7 @@ function exCard(ex){
           <button type="button" onclick="stepVal('#r-${ex.id}',1,1)">+</button>
         </div>
         <button class="btn sm add-set-btn" onclick="addSet('${ex.id}')">+ Série</button>
-        ${doneN?`<button class="btn o sm add-set-btn" onclick="undoSet('${ex.id}')" title="Annuler la dernière série">↶</button>`:''}
+        ${doneN?`<button class="btn undo-btn" onclick="undoSet('${ex.id}')" title="Annuler la dernière série" aria-label="Annuler la dernière série">${IC.undo}</button>`:''}
       </div>
       ${doneN?`<div style="margin-top:8px">
         ${l.sets.map((s,idx)=>{

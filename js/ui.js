@@ -38,7 +38,7 @@ function renderTopbar(){
   const days=workoutDays().length;
   bar.innerHTML=`<div class="topbar-in">
     <div class="brand">
-      <div class="brand-mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg></div>
+      <div class="brand-mark"><img src="assets/icon-192.png?v=8" alt=""></div>
       <span>STREET<b>LIFTING</b></span>
     </div>
     <div class="top-actions">

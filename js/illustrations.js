@@ -4,6 +4,8 @@ const GRP_LABEL={pecs:'Pectoraux',dos:'Dos',bras:'Bras',epaules:'Épaules',jambe
 const EX_META={
   dips:{muscles:'Pectoraux inférieurs, triceps, deltoïdes antérieurs',cues:['Buste légèrement incliné vers l’avant','Épaules abaissées, coudes proches du corps','Descendre jusqu’à parallèle puis verrouiller en haut']},
   dc:{muscles:'Grand pectoral, deltoïdes antérieurs, triceps',cues:['Omoplates serrées et ancrées sur le banc','Trajectoire en léger arc vers le bas des pecs','Pieds stables au sol, contrôle excentrique 2s']},
+  smith:{muscles:'Grand pectoral (faisceaux claviculaire & sternal), triceps',cues:['Banc centré sous les rails guidés de la Smith Machine','Décrocher la barre par rotation des poignets, épaules basses','Descendre en contrôle sur la poitrine sans rebond']},
+  mu:{muscles:'Grand dorsal, pectoraux, triceps, gainage explosif',cues:['Tirage explosif en C légèrement en avant de la barre','Passer les épaules et poignets au-dessus de la barre (transition)','Verrouiller le dip bras tendus en haut avant de redescendre']},
   ec:{muscles:'Faisceaux sternaux et claviculaires des pectoraux',cues:['Coudes légèrement fléchis et verrouillés','Ouvrir jusqu’à sentir l’étirement pectoral','Converger les mains devant le sternum']},
   curl:{muscles:'Biceps brachial, brachial antérieur',cues:['Coudes fixes collés aux côtes','Poignets neutres sur la barre EZ','Contraction maximale en haut sans élan']},
   mart:{muscles:'Brachial antérieur, long supinateur, biceps',cues:['Prise neutre (pouces vers le haut)','Monter sans balancer les épaules','Contrôler la descente sur 2 secondes']},
@@ -400,6 +402,55 @@ function exSceneSvg(id,grp){
       <circle cx="69" cy="44" r="5" ${mus} opacity=".7"/>
       ${plate3D(23,42,5.5,10,u,3)}
       ${arrow('M24 68 Q16 52 22 32')}`;
+      break;
+
+    case 'smith':
+      scene=`
+      <ellipse cx="60" cy="122" rx="46" ry="11" fill="url(#aura-${u})"/>
+      <!-- Cadre Smith Machine en perspective 3/4 + rails chromés guidés -->
+      <path d="M22 114 L26 20 L92 12 L96 102" fill="none" stroke="url(#m-${u})" stroke-width="4" stroke-linejoin="round"/>
+      <line x1="34" y1="112" x2="36" y2="20" stroke="#94A3B8" stroke-width="2.4" stroke-dasharray="1 0"/>
+      <line x1="84" y1="104" x2="86" y2="14" stroke="#94A3B8" stroke-width="2.2"/>
+      <!-- Crochets de sécurité sur les rails -->
+      <path d="M36 36h4M36 52h4M36 68h4M86 30h4M86 46h4M86 62h4" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- Banc incliné / couché sous le cadre -->
+      <path d="M22 104 L36 86 L92 74 L98 82 L40 98 Z" fill="url(#b-${u})" stroke="#475569" stroke-width="1"/>
+      <path d="M38 97 L36 116 M86 84 L88 106" stroke="#334155" stroke-width="3.6" stroke-linecap="round"/>
+      <!-- Athlète + Pectoraux illuminés -->
+      <path d="M44 84 L78 72 L82 80 L48 91 Z" fill="url(#b-${u})"/>
+      <circle cx="86" cy="70" r="7" fill="url(#skin-${u})"/>
+      <ellipse cx="64" cy="76" rx="10.5" ry="5.5" transform="rotate(-17 64 76)" ${mus}/>
+      <!-- Bras poussant la barre guidée sur les rails -->
+      <path d="M56 76 L54 50 M71 72 L72 46" stroke="#CBD5E1" stroke-width="4.8" stroke-linecap="round"/>
+      ${plate3D(92,41,6.5,13,u,3)}
+      <line x1="26" y1="56" x2="94" y2="41" stroke="#E2E8F0" stroke-width="3.4" stroke-linecap="round"/>
+      <!-- Coulisseaux sur les rails -->
+      <rect x="33" y="51" width="6" height="8" rx="1.5" fill="#A855F7"/>
+      <rect x="82" y="40" width="6" height="8" rx="1.5" fill="#A855F7"/>
+      ${plate3D(26,56,8.5,16,u,3.8)}
+      ${arrow('M58 42 L58 24')}`;
+      break;
+
+    case 'mu':
+      scene=`
+      <ellipse cx="60" cy="124" rx="40" ry="10" fill="url(#aura-${u})"/>
+      <!-- Portique haut Muscle-up en perspective 3/4 -->
+      <path d="M20 118 L24 52 L96 42 L100 108" fill="none" stroke="url(#m-${u})" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="18" y1="52" x2="100" y2="42" stroke="#E2E8F0" stroke-width="4.2" stroke-linecap="round"/>
+      <!-- Jambes gainées sous la barre + disque optionnel -->
+      <path d="M54 52 L48 92 M64 51 L60 90" stroke="url(#b-${u})" stroke-width="6.8" stroke-linecap="round"/>
+      <path d="M56 54 L55 76" stroke="#A855F7" stroke-width="1.8"/>
+      ${plate3D(55,82,6.5,9.5,u,2.5)}
+      <!-- Athlète AU-DESSUS de la barre (verrouillage / transition Muscle-up) -->
+      <path d="M48 22 L70 22 L66 52 L51 52 Z" fill="url(#b-${u})" stroke="#64748B" stroke-width=".8"/>
+      <!-- Dorsaux + Pecs illuminés -->
+      <path d="M49 24 L69 24 L65 44 L52 44 Z" ${mus}/>
+      <circle cx="59" cy="12" r="7.5" fill="url(#skin-${u})"/>
+      <!-- Bras en appui verrouillé sur la barre + triceps illuminés -->
+      <path d="M48 25 L41 38 L44 49 M70 24 L77 36 L74 45" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M48 26 L42 38 M70 25 L76 36" stroke-width="4.2" ${mStroke}/>
+      <!-- Trajectoire explosive en S du Muscle-up -->
+      ${arrow('M86 88 C96 68 92 46 82 22')}`;
       break;
 
     default: {

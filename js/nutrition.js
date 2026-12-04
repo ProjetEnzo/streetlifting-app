@@ -89,7 +89,7 @@ function updateAutoKcal(){
   const g=id=>parseFloat($(id)?.value)||0;
   const k=Math.round(g('#f-p')*4+g('#f-c')*4+g('#f-l')*9);
   const el=$('#f-k');
-  if(el)el.placeholder=k>0?`${k} kcal (auto)`:'kcal (auto)';
+  if(el)el.placeholder=k>0?`${k} kcal`:'kcal';
 }
 
 function applyGramConversion(){
@@ -276,21 +276,21 @@ function render(){
         <span class="tag">IA · Code-barres · Web</span>
       </div>
       <div class="scan-bar">
-        <button class="btn" type="button" onclick="openAiScanModal()" style="flex:1 1 170px">✨ Scan Repas IA (Photo)</button>
-        <button class="btn o" type="button" onclick="openBarcodeModal()" style="flex:1 1 150px">📷 Scan Code-Barres</button>
+        <button class="btn" type="button" onclick="openAiScanModal()">✨ Repas IA</button>
+        <button class="btn o" type="button" onclick="openBarcodeModal()">📷 Code-Barres</button>
       </div>
-      <div class="row" style="margin-top:10px">
-        <input id="f-n" placeholder="Aliment (ex : Skyr, Flocons d'avoine)" value="${esc(searchName)}" style="flex:1 1 160px" onkeydown="if(event.key==='Enter')searchFoodOnline()">
-        <input id="f-brand" placeholder="Marque (ex : Danone, Bjorg)" value="${esc(searchBrand)}" style="flex:1 1 130px" onkeydown="if(event.key==='Enter')searchFoodOnline()">
-        <input id="f-grams" type="number" step="1" placeholder="Grammes (g)" value="${searchGrams}" style="width:105px" oninput="applyGramConversion()">
+      <div class="nut-search-grid">
+        <input id="f-n" placeholder="Aliment (ex : Skyr, Poulet)" value="${esc(searchName)}" onkeydown="if(event.key==='Enter')searchFoodOnline()">
+        <input id="f-brand" placeholder="Marque (ex : Danone, Bjorg)" value="${esc(searchBrand)}" onkeydown="if(event.key==='Enter')searchFoodOnline()">
+        <input id="f-grams" type="number" step="1" inputmode="decimal" placeholder="Grammes (g)" value="${searchGrams}" oninput="applyGramConversion()">
         <button class="btn o" type="button" onclick="searchFoodOnline()">🔍 Chercher</button>
       </div>
       <div id="search-area"></div>
-      <div class="row" style="margin-top:10px">
-        <input id="f-k" type="number" placeholder="kcal (auto)" style="width:112px">
-        <input id="f-p" type="number" step="0.1" placeholder="P (g)" style="width:74px" oninput="updateAutoKcal()">
-        <input id="f-c" type="number" step="0.1" placeholder="G (g)" style="width:74px" oninput="updateAutoKcal()">
-        <input id="f-l" type="number" step="0.1" placeholder="L (g)" style="width:74px" oninput="updateAutoKcal()">
+      <div class="nut-macro-grid">
+        <input id="f-k" type="number" inputmode="numeric" placeholder="kcal">
+        <input id="f-p" type="number" step="0.1" inputmode="decimal" placeholder="P (g)" oninput="updateAutoKcal()">
+        <input id="f-c" type="number" step="0.1" inputmode="decimal" placeholder="G (g)" oninput="updateAutoKcal()">
+        <input id="f-l" type="number" step="0.1" inputmode="decimal" placeholder="L (g)" oninput="updateAutoKcal()">
       </div>
       <div class="row" style="margin-top:10px;justify-content:space-between">
         <label class="mut row" style="gap:6px;cursor:pointer"><input id="f-fav" type="checkbox" style="width:auto"> ★ Enregistrer en favori</label>

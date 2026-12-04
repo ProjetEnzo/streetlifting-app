@@ -367,53 +367,53 @@ function exCard(ex){
   const otherDays=exDays(ex).filter(d=>d!==day).map(d=>DAY_SHORT[d]||d);
 
   return `<div class="card ex ${isDone?'done-ex':''}">
-    ${exVisual(ex,{badge:GRP_LABEL[ex.grp]})}
-    <div class="b">
-      <div>
-        <div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start">
+    <div class="ex-top">
+      ${exVisual(ex,{badge:GRP_LABEL[ex.grp]})}
+      <div class="ex-info">
+        <div class="ex-head-row">
           <div>
             <h3>${esc(ex.name)}${isPR?'<span class="pr">PR ★</span>':''}</h3>
-            <div class="row" style="gap:6px;margin:4px 0">
+            <div class="row" style="gap:6px;margin:5px 0 4px">
               <span class="tag ${isDone?'ok':''}">${isDone&&doneN<targetN?`Validé (${doneN}/${targetN}) ✓`:`${doneN}/${targetN} séries${isDone?' ✓':''}`}</span>
-              <button class="btn o sm" style="padding:2px 7px;font-size:11px" onclick="startRestById('${ex.id}')" title="Lancer le minuteur de repos">⏱ ${esc(ex.rest)}</button>
+              <button class="btn o sm" style="padding:2.5px 7.5px;font-size:11px" onclick="startRestById('${ex.id}')" title="Lancer le minuteur de repos">⏱ ${esc(ex.rest)}</button>
               ${otherDays.length?`<span class="mut-sm" style="font-size:11px">+ ${esc(otherDays.join(', '))}</span>`:''}
             </div>
           </div>
-          <div class="row" style="gap:4px;flex-wrap:nowrap">
+          <div class="ex-actions">
             <button class="btn ${isDone?'ok':'o'} sm" onclick="toggleExDone('${ex.id}')" title="${isDone?'Retirer la validation':'Valider cet exercice'}">${isDone?'✓ Validé':'✓ Valider'}</button>
             <button class="btn o sm" onclick="openAdd('${ex.id}')" title="Modifier / changer les jours" aria-label="Modifier">✎</button>
             <button class="btn d sm" onclick="delEx('${ex.id}')" title="Retirer de ${DAYS[day]}" aria-label="Retirer">🗑</button>
           </div>
         </div>
         <div class="mut-sm">${esc(ex.sets)} · ${esc(ex.goal)}</div>
-        ${last?`<div class="mut-sm" style="margin-top:2px">Dernière (${fmtDate(last.date)}) : <b>${fmtNum(last.best)}${unit}</b> · 1RM est. <b>${fmtNum(last.est)}${unit}</b></div>`:''}
+        ${last?`<div class="mut-sm" style="margin-top:3px">Dernière (${fmtDate(last.date)}) : <b style="color:var(--t)">${fmtNum(last.best)}${unit}</b> · 1RM <b style="color:#C084FC">${fmtNum(last.est)}${unit}</b></div>`:''}
       </div>
+    </div>
 
-      <div>
-        <div class="row" style="margin-top:10px;gap:6px">
-          ${ex.type==='pdc'?'':`
-            <div class="stepper">
-              <button type="button" onclick="stepVal('#w-${ex.id}',-2.5,0)">−</button>
-              <input id="w-${ex.id}" type="number" step="0.5" inputmode="decimal" placeholder="${ex.type==='lest'?'+ kg':'kg'}" value="${prefill.w}">
-              <button type="button" onclick="stepVal('#w-${ex.id}',2.5,0)">+</button>
-            </div>`}
+    <div class="ex-log">
+      <div class="ex-controls">
+        ${ex.type==='pdc'?'':`
           <div class="stepper">
-            <button type="button" onclick="stepVal('#r-${ex.id}',-1,1)">−</button>
-            <input id="r-${ex.id}" type="number" inputmode="numeric" placeholder="reps" value="${prefill.r}" onkeydown="if(event.key==='Enter')addSet('${ex.id}')">
-            <button type="button" onclick="stepVal('#r-${ex.id}',1,1)">+</button>
-          </div>
-          <button class="btn sm" onclick="addSet('${ex.id}')">+ Série</button>
-          ${doneN?`<button class="btn o sm" onclick="undoSet('${ex.id}')" title="Annuler la dernière série">↶</button>`:''}
+            <button type="button" onclick="stepVal('#w-${ex.id}',-2.5,0)">−</button>
+            <input id="w-${ex.id}" type="number" step="0.5" inputmode="decimal" placeholder="${ex.type==='lest'?'+ kg':'kg'}" value="${prefill.w}">
+            <button type="button" onclick="stepVal('#w-${ex.id}',2.5,0)">+</button>
+          </div>`}
+        <div class="stepper">
+          <button type="button" onclick="stepVal('#r-${ex.id}',-1,1)">−</button>
+          <input id="r-${ex.id}" type="number" inputmode="numeric" placeholder="reps" value="${prefill.r}" onkeydown="if(event.key==='Enter')addSet('${ex.id}')">
+          <button type="button" onclick="stepVal('#r-${ex.id}',1,1)">+</button>
         </div>
-        ${doneN?`<div style="margin-top:6px">
-          ${l.sets.map((s,idx)=>{
-            const sEst=ex.type==='pdc'?s.r:e1(s.w,s.r);
-            const hitPR=prevBestEst>0&&sEst>prevBestEst;
-            return `<span class="chip ${hitPR?'pr-chip':''}" onclick="openSetEdit('${ex.id}',${idx})" title="Cliquer pour modifier ou supprimer">${ex.type==='pdc'?s.r+' reps':s.w+' × '+s.r}</span>`;
-          }).join('')}
-          <span class="mut-sm" style="margin-left:4px">${ex.type==='pdc'?todayVol+' reps':Math.round(todayVol)+' kg vol.'}</span>
-        </div>`:''}
+        <button class="btn sm add-set-btn" onclick="addSet('${ex.id}')">+ Série</button>
+        ${doneN?`<button class="btn o sm add-set-btn" onclick="undoSet('${ex.id}')" title="Annuler la dernière série">↶</button>`:''}
       </div>
+      ${doneN?`<div style="margin-top:8px">
+        ${l.sets.map((s,idx)=>{
+          const sEst=ex.type==='pdc'?s.r:e1(s.w,s.r);
+          const hitPR=prevBestEst>0&&sEst>prevBestEst;
+          return `<span class="chip ${hitPR?'pr-chip':''}" onclick="openSetEdit('${ex.id}',${idx})" title="Cliquer pour modifier ou supprimer">${ex.type==='pdc'?s.r+' reps':s.w+' × '+s.r}</span>`;
+        }).join('')}
+        <span class="mut-sm" style="margin-left:4px">${ex.type==='pdc'?todayVol+' reps':Math.round(todayVol)+' kg vol.'}</span>
+      </div>`:''}
     </div>
   </div>`;
 }

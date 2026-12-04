@@ -1,4 +1,17 @@
 // Composants partagés : barre supérieure, navigation avec icônes, jauges, réglages
+// Bloque le zoom accidentel (pincement, double-tap) sur iOS / mobile pour une navigation fluide
+(function lockMobileZoom(){
+  if(window.__zoomLocked)return;
+  window.__zoomLocked=true;
+  ['gesturestart','gesturechange','gestureend'].forEach(ev=>
+    document.addEventListener(ev,e=>e.preventDefault(),{passive:false})
+  );
+  document.addEventListener('touchmove',e=>{
+    if(e.touches&&e.touches.length>1)e.preventDefault();
+  },{passive:false});
+  document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+})();
+
 const NAV_ICONS={
   home:'<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   train:'<svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>',

@@ -499,14 +499,19 @@ function bind3dTilts(){
     stage.dataset.bound='1';
     const card=stage.querySelector('.ex-card3d');
     if(!card)return;
+    const isLarge=stage.classList.contains('lg');
     const move=(cx,cy)=>{
       const r=stage.getBoundingClientRect();
       const x=((cx-r.left)/r.width-0.5)*2;
       const y=((cy-r.top)/r.height-0.5)*2;
       card.style.transform=`rotateY(${(-10+x*18).toFixed(1)}deg) rotateX(${(6-y*16).toFixed(1)}deg) scale(1.03)`;
     };
-    stage.addEventListener('pointermove',e=>move(e.clientX,e.clientY));
+    stage.addEventListener('pointermove',e=>{
+      if(e.pointerType==='touch'&&!isLarge)return;
+      move(e.clientX,e.clientY);
+    });
     stage.addEventListener('pointerleave',()=>{card.style.transform='rotateY(-11deg) rotateX(6deg)';});
+    stage.addEventListener('pointerup',()=>{if(isLarge)card.style.transform='rotateY(-11deg) rotateX(6deg)';});
   });
 }
 

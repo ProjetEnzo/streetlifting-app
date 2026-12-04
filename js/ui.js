@@ -101,6 +101,18 @@ function openSettings(){
     </div>
     <label>Lien application EXO (iPhone)</label>
     <input id="s-exo" type="url" value="${esc(getExoUrl())}" placeholder="https://apps.apple.com/app/id6450993070">
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(139,92,246,.2)">
+      <div class="row" style="justify-content:space-between">
+        <label style="margin:0">Clé API Gemini (Scan Repas IA)</label>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;color:#C084FC;text-decoration:none">Obtenir une clé ↗</a>
+      </div>
+      <input id="s-gkey" type="password" value="${esc(getGeminiKey())}" placeholder="AIzaSy... (stockée uniquement sur cet appareil)" style="margin-top:4px">
+      <label>Modèle d’analyse photo IA</label>
+      <select id="s-gmod">
+        <option value="gemini-2.5-flash" ${getGeminiModel()==='gemini-2.5-flash'?'selected':''}>Gemini 2.5 Flash (Rapide · quota gratuit élevé)</option>
+        <option value="gemini-2.5-pro" ${getGeminiModel()==='gemini-2.5-pro'?'selected':''}>Gemini 2.5 Pro (Précision & raisonnement max)</option>
+      </select>
+    </div>
     <div class="row" style="margin-top:14px;justify-content:space-between">
       <button class="btn o sm" onclick="const k=Math.round((+$('#s-p').value||0)*4+(+$('#s-c').value||0)*4+(+$('#s-l').value||0)*9);$('#s-k').value=k">Recalculer kcal</button>
       <div class="row">
@@ -114,10 +126,13 @@ function openSettings(){
 function saveSettings(){
   const n=(id,fallback)=>Math.max(1,parseFloat($(id).value)||fallback);
   const exoVal=($('#s-exo')?.value||'').trim();
+  const gmod=$('#s-gmod')?.value||DEF_GEMINI_MODEL;
+  setGeminiKey($('#s-gkey')?.value||'');
   S.settings={
     targetW:n('#s-tw',70),
     tg:{k:Math.round(n('#s-k',2400)),p:Math.round(n('#s-p',150)),c:Math.round(n('#s-c',292)),l:Math.round(n('#s-l',70))},
-    exoUrl:exoVal||DEF_EXO_URL
+    exoUrl:exoVal||DEF_EXO_URL,
+    geminiModel:gmod
   };
   save();$('#dlg').close();
   if(typeof render==='function')render();

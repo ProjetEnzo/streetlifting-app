@@ -1,6 +1,6 @@
 // État, localStorage et calculs partagés (1RM, séances, totaux, poids, objectifs)
-const $=s=>document.querySelector(s),LS='sl_tracker_v1';
-const DEF_TG={k:2400,p:150,c:292,l:70},DEF_EXO_URL='https://apps.apple.com/app/id6450993070';
+const $=s=>document.querySelector(s),LS='sl_tracker_v1',LS_GEMINI_KEY='sl_gemini_key';
+const DEF_TG={k:2400,p:150,c:292,l:70},DEF_EXO_URL='https://apps.apple.com/app/id6450993070',DEF_GEMINI_MODEL='gemini-2.5-flash';
 const localISO=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>localISO();
 function addDays(iso,delta){const [y,m,d]=iso.split('-').map(Number);const dt=new Date(y,m-1,d+delta);return localISO(dt)}
@@ -14,7 +14,7 @@ function exDays(ex){
 }
 function exOnDay(ex,d){return exDays(ex).includes(d)}
 
-function def(){return{exos:P.map(x=>({...x,days:[...x.days]})),deletedExos:[],logs:[],weights:[],food:{},favs:[],settings:{targetW:70,tg:{...DEF_TG},exoUrl:DEF_EXO_URL}}}
+function def(){return{exos:P.map(x=>({...x,days:[...x.days]})),deletedExos:[],logs:[],weights:[],food:{},favs:[],settings:{targetW:70,tg:{...DEF_TG},exoUrl:DEF_EXO_URL,geminiModel:DEF_GEMINI_MODEL}}}
 function load(){
   try{
     const j=localStorage.getItem(LS);
@@ -29,9 +29,10 @@ function load(){
         }
       });
       s.exos.forEach(x=>{x.days=exDays(x);x.day=x.days[0]||''});
-      s.settings=Object.assign({targetW:70,tg:{...DEF_TG},exoUrl:DEF_EXO_URL},parsed.settings||{});
+      s.settings=Object.assign({targetW:70,tg:{...DEF_TG},exoUrl:DEF_EXO_URL,geminiModel:DEF_GEMINI_MODEL},parsed.settings||{});
       s.settings.tg=Object.assign({...DEF_TG},s.settings.tg||{});
       if(!s.settings.exoUrl)s.settings.exoUrl=DEF_EXO_URL;
+      if(!s.settings.geminiModel)s.settings.geminiModel=DEF_GEMINI_MODEL;
       return s;
     }
   }catch(e){}
@@ -41,6 +42,9 @@ let S=load(),charts={};
 const getTG=()=>S.settings?.tg||DEF_TG;
 const getTargetW=()=>Number(S.settings?.targetW)||70;
 const getExoUrl=()=>S.settings?.exoUrl||DEF_EXO_URL;
+const getGeminiModel=()=>S.settings?.geminiModel||DEF_GEMINI_MODEL;
+function getGeminiKey(){try{return localStorage.getItem(LS_GEMINI_KEY)||''}catch(e){return ''}}
+function setGeminiKey(v){try{const t=(v||'').trim();if(t)localStorage.setItem(LS_GEMINI_KEY,t);else localStorage.removeItem(LS_GEMINI_KEY)}catch(e){}}
 const TG=new Proxy({},{get:(_,k)=>getTG()[k]});
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 

@@ -271,11 +271,15 @@ function render(){
     ${advice()}
 
     <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
         <b>Ajouter un aliment / repas (${isToday?'aujourd’hui':fmtDate(nutDate)})</b>
-        <span class="tag">Recherche web + conversion g</span>
+        <span class="tag">IA · Code-barres · Web</span>
       </div>
-      <div class="row" style="margin-top:8px">
+      <div class="scan-bar">
+        <button class="btn" type="button" onclick="openAiScanModal()" style="flex:1 1 170px">✨ Scan Repas IA (Photo)</button>
+        <button class="btn o" type="button" onclick="openBarcodeModal()" style="flex:1 1 150px">📷 Scan Code-Barres</button>
+      </div>
+      <div class="row" style="margin-top:10px">
         <input id="f-n" placeholder="Aliment (ex : Skyr, Flocons d'avoine)" value="${esc(searchName)}" style="flex:1 1 160px" onkeydown="if(event.key==='Enter')searchFoodOnline()">
         <input id="f-brand" placeholder="Marque (ex : Danone, Bjorg)" value="${esc(searchBrand)}" style="flex:1 1 130px" onkeydown="if(event.key==='Enter')searchFoodOnline()">
         <input id="f-grams" type="number" step="1" placeholder="Grammes (g)" value="${searchGrams}" style="width:105px" oninput="applyGramConversion()">

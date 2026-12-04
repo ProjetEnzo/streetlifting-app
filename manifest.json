@@ -1,0 +1,23 @@
+{
+  "name": "Streetlifting Tracker",
+  "short_name": "Streetlifting",
+  "description": "Suivi d'entraînement Streetlifting, rangs, statistiques et nutrition",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#050509",
+  "theme_color": "#050509",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

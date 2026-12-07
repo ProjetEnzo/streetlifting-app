@@ -205,14 +205,16 @@ function renderCycleTable(){
     </tr>`;
   }).join('');
 
-  return `<div class="card" style="overflow-x:auto">
+  return `<div class="card">
     <div style="font-weight:700;margin-bottom:8px">Synthèse Progression Séance 1 (S1 → Deload)</div>
-    <table class="cyc-tbl">
-      <thead>
-        <tr><th>Sem.</th><th>Format</th><th>%</th><th>Trac (kg)</th><th>Dips (kg)</th><th>Squat (kg)</th><th>Tonnage hebdo</th></tr>
-      </thead>
-      <tbody>${rows}</tbody>
-    </table>
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+      <table class="cyc-tbl">
+        <thead>
+          <tr><th>Sem.</th><th>Format</th><th>%</th><th>Trac</th><th>Dips</th><th>Squat</th><th>Tonnage</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
     <div class="mut-sm" style="margin-top:8px">La Séance 2 applique automatiquement −${fmtKg(getCycle().inc)}% par rapport à la Séance 1 (avec Pull Up Pause).</div>
   </div>`;
 }
@@ -261,10 +263,10 @@ function renderCycleView(){
 
     <div class="tabs">${weekTabs}</div>
 
-    <div class="tabs" style="margin-bottom:12px">
-      <button class="${c.tab==='s1'?'on':''}" onclick="selectCycleTab('s1')">Séance 1 (${Math.round(plan.base1*100)}%)</button>
-      <button class="${c.tab==='s2'?'on':''}" onclick="selectCycleTab('s2')">Séance 2 (${Math.round(plan.base2*100)}%)</button>
-      <button class="${c.tab==='table'?'on':''}" onclick="selectCycleTab('table')">Synthèse S1–S8</button>
+    <div class="tabs" style="margin-bottom:12px;display:grid;grid-template-columns:1fr 1fr 1fr">
+      <button class="${c.tab==='s1'?'on':''}" style="justify-content:center;padding:7px 6px;font-size:12px" onclick="selectCycleTab('s1')">Séance 1 (${Math.round(plan.base1*100)}%)</button>
+      <button class="${c.tab==='s2'?'on':''}" style="justify-content:center;padding:7px 6px;font-size:12px" onclick="selectCycleTab('s2')">Séance 2 (${Math.round(plan.base2*100)}%)</button>
+      <button class="${c.tab==='table'?'on':''}" style="justify-content:center;padding:7px 6px;font-size:12px" onclick="selectCycleTab('table')">Synthèse</button>
     </div>
 
     ${c.tab==='table'?renderCycleTable():`

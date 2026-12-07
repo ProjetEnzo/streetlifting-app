@@ -543,6 +543,20 @@ canvas{max-height:260px}
 }
 .bc-box video{width:100%!important;height:auto!important;border-radius:10px}
 
+/* Cycle 8 Semaines Streetlifting */
+.cyc-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.cyc-inputs label{display:block;margin-bottom:3px}
+.cyc-inputs input{width:100%}
+.cyc-note{
+  margin-top:6px;padding:6px 9px;border-radius:9px;
+  background:rgba(139,92,246,.08);border-left:2px solid #A855F7;
+  color:#E2E8F0;font-size:12.5px;
+}
+.cyc-tbl{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
+.cyc-tbl th{text-align:left;color:var(--t2);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.1)}
+.cyc-tbl td{padding:8px;border-bottom:1px solid rgba(255,255,255,.05)}
+.cyc-tbl tr:last-child td{border-bottom:0}
+
 /* Toast */
 .toast{
   position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));

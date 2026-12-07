@@ -14,7 +14,8 @@ function exDays(ex){
 }
 function exOnDay(ex,d){return exDays(ex).includes(d)}
 
-function def(){return{exos:P.map(x=>({...x,days:[...x.days]})),deletedExos:[],logs:[],weights:[],food:{},favs:[],settings:{targetW:70,tg:{...DEF_TG},exoUrl:DEF_EXO_URL,geminiModel:DEF_GEMINI_MODEL}}}
+const DEF_CYCLE={trac:35,dips:60,mu:0,sq:60,inc:5,week:1,tab:'s1',showCfg:false,done:{}};
+function def(){return{exos:P.map(x=>({...x,days:[...x.days]})),deletedExos:[],logs:[],weights:[],food:{},favs:[],cycle:{...DEF_CYCLE,done:{}},settings:{targetW:70,tg:{...DEF_TG},exoUrl:DEF_EXO_URL,geminiModel:DEF_GEMINI_MODEL}}}
 function load(){
   try{
     const j=localStorage.getItem(LS);
@@ -29,6 +30,8 @@ function load(){
         }
       });
       s.exos.forEach(x=>{x.days=exDays(x);x.day=x.days[0]||''});
+      s.cycle=Object.assign({...DEF_CYCLE,done:{}},parsed.cycle||{});
+      s.cycle.done=Object.assign({},parsed.cycle?.done||{});
       s.settings=Object.assign({targetW:70,tg:{...DEF_TG},exoUrl:DEF_EXO_URL,geminiModel:DEF_GEMINI_MODEL},parsed.settings||{});
       s.settings.tg=Object.assign({...DEF_TG},s.settings.tg||{});
       if(!s.settings.exoUrl)s.settings.exoUrl=DEF_EXO_URL;

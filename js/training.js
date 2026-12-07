@@ -1,4 +1,5 @@
-// Page Entraînement : séances multi-jours, catalogue d'exercices 3D, chrono de repos et validation
+// Page Entraînement : séances multi-jours, cycle 8 semaines, catalogue d'exercices 3D, chrono de repos et validation
+let trainView=location.hash==='#cycle'?'cycle':'prog';
 let day=DAYS[location.hash.slice(1)]?location.hash.slice(1):'lun';
 let filterGrp='all';
 let autoRest=true;
@@ -425,8 +426,36 @@ function switchDay(k){
   render();
 }
 
+function switchTrainView(v){
+  trainView=v;
+  history.replaceState(null,'',v==='cycle'?'#cycle':'#'+day);
+  render();
+}
+
 function render(){
   renderNav('train');
+  const cyc=typeof getCycle==='function'?getCycle():{week:1};
+  const headerHtml=`
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h1 style="margin:0">Entraînement</h1>
+      <div class="row" style="gap:8px">
+        <button class="btn ${trainView==='cycle'?'':'o'} sm" onclick="switchTrainView('${trainView==='cycle'?'prog':'cycle'}')">
+          ${trainView==='cycle'?'← Séances libres':`Cycle 8 Sem. (S${cyc.week})`}
+        </button>
+        <label class="mut-sm row" style="gap:5px;cursor:pointer">
+          <input type="checkbox" ${autoRest?'checked':''} onchange="autoRest=this.checked" style="width:auto"> Chrono
+        </label>
+      </div>
+    </div>
+    <div id="rest-bar"></div>`;
+
+  if(trainView==='cycle'&&typeof renderCycleView==='function'){
+    $('#app').innerHTML=headerHtml+renderCycleView();
+    updateTimerBar();
+    bind3dTilts();
+    return;
+  }
+
   const allDayExos=S.exos.filter(e=>exOnDay(e,day));
   const shown=filterGrp==='all'?allDayExos:allDayExos.filter(e=>e.grp===filterGrp);
   const completed=allDayExos.filter(e=>isExDone(e)).length;
@@ -448,14 +477,7 @@ function render(){
     `<button class="${filterGrp===g?'on':''}" onclick="filterGrp='${g}';render()" style="padding:5px 11px;font-size:12px">${g==='all'?'Tous':GRP_LABEL[g]||g}</button>`
   ).join('');
 
-  const h=`
-    <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <h1 style="margin:0">Entraînement</h1>
-      <label class="mut-sm row" style="gap:6px;cursor:pointer">
-        <input type="checkbox" ${autoRest?'checked':''} onchange="autoRest=this.checked" style="width:auto"> Auto-chrono
-      </label>
-    </div>
-    <div id="rest-bar"></div>
+  const h=headerHtml+`
     <div class="tabs">${tabsHtml}</div>
     <div class="card" style="padding:11px 14px">
       <div class="row" style="justify-content:space-between">

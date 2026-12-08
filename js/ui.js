@@ -16,7 +16,7 @@ const NAV_ICONS={
   home:'<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   train:'<svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>',
   stats:'<svg viewBox="0 0 24 24"><path d="M4 19h16M7 15v-4M12 15V7M17 15v-7"/></svg>',
-  nut:'<svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 1 7 7c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 7-7z"/><circle cx="12" cy="10" r="2.5"/></svg>'
+  nut:'<svg viewBox="0 0 24 24"><path d="M4.5 3v5a2.5 2.5 0 0 0 5 0V3"/><path d="M7 3v18"/><path d="M18.5 3v18"/><path d="M18.5 3C16 4.2 15 7 15 10.5c0 1 .7 1.5 1.6 1.5h1.9"/></svg>'
 };
 
 const IC={

@@ -1,13 +1,13 @@
 // Page Accueil : résumé séance, rangs Streetlifting groupés style Apple, aperçu 3D, macros et poids
 const RANK_TIERS=[
-  {name:'Fer',col:'#8E8E93'},
-  {name:'Bronze',col:'#C88A55'},
-  {name:'Argent',col:'#D1D1D6'},
-  {name:'Or',col:'#E5C158'},
-  {name:'Platine',col:'#64D2FF'},
-  {name:'Diamant',col:'#70A9FF'},
-  {name:'Maître',col:'#B4A5FC'},
-  {name:'Titan',col:'#F5F5F7'}
+  {name:'Fer',col:'#9CA3AF',glow:'rgba(156,163,175,.24)'},
+  {name:'Bronze',col:'#D97706',glow:'rgba(217,119,6,.28)'},
+  {name:'Argent',col:'#E2E8F0',glow:'rgba(226,232,240,.26)'},
+  {name:'Or',col:'#FACC15',glow:'rgba(250,204,21,.3)'},
+  {name:'Platine',col:'#22D3EE',glow:'rgba(34,211,238,.32)'},
+  {name:'Diamant',col:'#60A5FA',glow:'rgba(96,165,250,.35)'},
+  {name:'Maître',col:'#C084FC',glow:'rgba(192,132,252,.4)'},
+  {name:'Titan',col:'#F472B6',glow:'rgba(244,114,182,.48)'}
 ];
 
 const RANK_LIFTS=[
@@ -34,12 +34,12 @@ function rankCrestSvg(i,col){
   const inner=i>=7
     ? `<path d="M16 7l2.5 5 5.5.8-4 3.8 1 5.4-5-2.6-5 2.6 1-5.4-4-3.8 5.5-.8z" fill="${col}"/>`
     : i>=5
-    ? `<polygon points="16,7 23,15 16,24 9,15" fill="${col}" opacity=".9"/><polygon points="16,10 20,15 16,20 12,15" fill="#141417"/>`
+    ? `<polygon points="16,7 23,15 16,24 9,15" fill="${col}" opacity=".9"/><polygon points="16,10 20,15 16,20 12,15" fill="#0D0D10"/>`
     : i>=3
     ? `<path d="M10 19l6-10 6 10-6-3z" fill="${col}"/>`
-    : `<path d="M11 17l5-6 5 6" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    : `<path d="M11 17l5-6 5 6" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
   return `<svg viewBox="0 0 32 32" aria-hidden="true">
-    <path d="M16 3l10 4.5v7.5c0 6.5-4.3 11.7-10 14-5.7-2.3-10-7.5-10-14V7.5z" fill="none" stroke="${col}" stroke-width="1.7"/>
+    <path d="M16 3l10 4.5v7.5c0 6.5-4.3 11.7-10 14-5.7-2.3-10-7.5-10-14V7.5z" fill="rgba(12,12,15,.92)" stroke="${col}" stroke-width="1.8"/>
     ${inner}
   </svg>`;
 }
@@ -78,46 +78,48 @@ function ranks(){
   const tot3=best1RM('dips')+best1RM('trac')+best1RM('sq');
   const g=rankState(tot3,GLOBAL_TH);
 
-  const rows=RANK_LIFTS.map(cfg=>{
+  const globalCard=`<div class="card rank-global" style="margin-bottom:10px">
+    <div class="row" style="gap:12px">
+      <div class="rank-crest" style="width:50px;height:50px;border-color:${g.tier.col}55;box-shadow:0 0 16px ${g.tier.glow}">${rankCrestSvg(g.i,g.tier.col)}</div>
+      <div>
+        <div class="eyebrow" style="margin:0">Rang Global · Total Big 3</div>
+        <div class="rank ${g.i>=6?'titan':''}" style="color:${g.tier.col}">${g.tier.name}${g.div}</div>
+        <div class="rank-sub"><b style="color:var(--t)">${fmtNum(tot3)} kg</b> cumulés · ${g.nx!==undefined?`encore <b style="color:var(--t)">+${fmtNum(g.need)} kg</b> pour ${RANK_TIERS[g.i+1].name}`:'Sommet atteint ★'}</div>
+      </div>
+    </div>
+    <div style="min-width:150px;flex:1 1 180px;max-width:250px">
+      <div class="row" style="justify-content:space-between;font-size:12px">
+        <span class="mut-sm">Progression palier</span>
+        <b style="color:${g.tier.col}">${Math.round(g.pct)}%</b>
+      </div>
+      <div class="bar" style="height:5px"><i style="width:${g.pct.toFixed(1)}%;background:linear-gradient(90deg,${g.tier.col}88,${g.tier.col})"></i></div>
+    </div>
+  </div>`;
+
+  const mk=(cfg)=>{
     const b=best1RM(cfg.id);
     const st=rankState(b,cfg.th);
     const ratio=bw>0&&b>0?(cfg.lest?((bw+b)/bw):(b/bw)).toFixed(2)+'× PDC':'';
-    const nextStr=st.nx!==undefined?`${RANK_TIERS[st.i+1].name} à ${cfg.lest?'+':''}${st.nx} kg`:'Palier maximal';
-    return `<div class="rank-item">
-      <div class="rank-item-l">
-        <div class="rank-crest sm">${rankCrestSvg(st.i,st.tier.col)}</div>
-        <div style="min-width:0">
-          <div style="font-weight:600;font-size:14px;color:var(--t)">${cfg.title}</div>
-          <div class="mut-sm">${nextStr}${ratio?` · ${ratio}`:''}</div>
-        </div>
+    return `<div class="card ${st.i>=6?'hi':''}" style="margin-bottom:0">
+      <div class="rank-head">
+        <span class="mut" style="font-weight:500">${cfg.title}</span>
+        <span class="rank-badge" style="color:${st.tier.col};border-color:${st.tier.col}44">${ratio||'1RM est.'}</span>
       </div>
-      <div class="rank-item-r">
-        <div style="font-size:13.5px;font-weight:600;color:var(--t)">${cfg.lest?'+':''}${fmtNum(b)} kg <span style="color:${st.tier.col};font-weight:500;margin-left:3px">${st.tier.name}${st.div}</span></div>
-        <div class="bar" style="margin:5px 0 0"><i style="width:${st.pct.toFixed(1)}%;background:${st.tier.col}"></i></div>
-      </div>
-    </div>`;
-  }).join('');
-
-  return `<div class="card rank-card">
-    <div class="rank-global-row">
-      <div class="row" style="gap:12px">
-        <div class="rank-crest">${rankCrestSvg(g.i,g.tier.col)}</div>
+      <div class="rank-main">
+        <div class="rank-crest" style="border-color:${st.tier.col}44;box-shadow:0 0 12px ${st.tier.glow}">${rankCrestSvg(st.i,st.tier.col)}</div>
         <div>
-          <div class="eyebrow" style="margin:0">Rang global · Total Big 3</div>
-          <div class="rank" style="color:${g.tier.col}">${g.tier.name}${g.div}</div>
-          <div class="rank-sub"><b style="color:var(--t)">${fmtNum(tot3)} kg</b> cumulés · ${g.nx!==undefined?`+${fmtNum(g.need)} kg pour ${RANK_TIERS[g.i+1].name}`:'Sommet atteint'}</div>
+          <div class="rank ${st.i>=6?'titan':''}" style="color:${st.tier.col}">${st.tier.name}${st.div}</div>
+          <div class="rank-sub">${st.nx!==undefined?`Prochain : ${RANK_TIERS[st.i+1].name} (${cfg.lest?'+':''}${st.nx} kg)`:'Rang maximal atteint ★'}</div>
         </div>
       </div>
-      <div style="min-width:150px;flex:1 1 170px;max-width:240px">
-        <div class="row" style="justify-content:space-between;font-size:12px">
-          <span class="mut-sm">Progression</span>
-          <b style="color:var(--t)">${Math.round(g.pct)}%</b>
-        </div>
-        <div class="bar"><i style="width:${g.pct.toFixed(1)}%;background:${g.tier.col}"></i></div>
+      <div class="row" style="justify-content:space-between;margin-top:4px">
+        <b>${cfg.lest?'+':''}${fmtNum(b)} kg</b>
+        <span class="mut-sm">${st.nx!==undefined?'−'+fmtNum(st.need)+' kg':Math.round(st.pct)+'%'}</span>
       </div>
-    </div>
-    <div class="rank-list">${rows}</div>
-  </div>`;
+      <div class="bar" style="height:5px"><i style="width:${st.pct.toFixed(1)}%;background:linear-gradient(90deg,${st.tier.col}88,${st.tier.col})"></i></div>
+    </div>`;
+  };
+  return globalCard+`<div class="grid-3" style="margin-bottom:10px">${RANK_LIFTS.map(mk).join('')}</div>`;
 }
 
 function quickWeight(){

@@ -478,31 +478,27 @@ input:focus,select:focus{
 .bar i{display:block;height:100%;background:var(--t);border-radius:2px;transition:width .4s cubic-bezier(.22,1,.36,1)}
 
 /* =========================================================
-   UNIFIED APPLE RANKED CARD & INSET ROWS
+   STREETLIFFTING RANKED CARDS (Integrated on Apple Visual)
    ========================================================= */
-.rank-card{padding:0;overflow:hidden}
-.rank-global-row{
-  padding:15px;
-  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
-  border-bottom:1px solid var(--bd);
-}
+.rank-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rank-main{display:flex;align-items:center;gap:11px;margin:9px 0 7px}
 .rank-crest{
-  width:40px;height:40px;flex:none;display:grid;place-items:center;
-  border-radius:9px;background:var(--card-2);border:1px solid var(--bd);
+  width:44px;height:44px;flex:none;display:grid;place-items:center;
+  border-radius:10px;background:var(--card-2);border:1px solid var(--bd);
 }
-.rank-crest.sm{width:32px;height:32px;border-radius:7px}
-.rank-crest svg{width:24px;height:24px}
-.rank-crest.sm svg{width:19px;height:19px}
-.rank{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
-.rank-sub{font-size:12px;color:var(--t2);margin-top:2px}
-.rank-list{display:flex;flex-direction:column}
-.rank-item{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:11px 15px;border-bottom:1px solid var(--bd);
+.rank-crest svg{width:29px;height:29px}
+.rank{font-size:19.5px;font-weight:750;letter-spacing:-.02em;line-height:1.15}
+.rank-sub{font-size:11.5px;color:var(--t2);margin-top:2px}
+.rank-badge{
+  font-size:10.5px;font-weight:600;padding:2.5px 7px;border-radius:6px;
+  border:1px solid var(--bd-hi);background:var(--card-2);
 }
-.rank-item:last-child{border-bottom:0}
-.rank-item-l{display:flex;align-items:center;gap:10px;min-width:0}
-.rank-item-r{text-align:right;min-width:94px;flex:none}
+.rank-global{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  background:#16161A;border-color:var(--bd-hi);
+}
+.dieu,.titan{animation:aura 2.2s ease-in-out infinite alternate}
+@keyframes aura{from{text-shadow:0 0 6px currentColor}to{text-shadow:0 0 18px #F472B6,0 0 30px #C084FC}}
 
 /* =========================================================
    APPLE HEALTH LINEAR NUTRITION SUMMARY (Replaces 4 Rings)
@@ -688,7 +684,8 @@ canvas{max-height:250px}
   .kpi:nth-child(1),.kpi:nth-child(2){border-bottom:1px solid var(--bd)}
   .kpi .kv{font-size:18.5px}
 
-  .rank-global-row > div:last-child{min-width:100%!important;max-width:100%!important}
+  .grid-3{grid-template-columns:1fr;gap:9px}
+  .rank-global > div:last-child{min-width:100%!important;max-width:100%!important}
 
   /* Horizontal snap strip for 3D spotlight */
   .persp-strip{

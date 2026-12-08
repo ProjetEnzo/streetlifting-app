@@ -265,36 +265,36 @@ function renderAiModal(){
 
   $('#dlg').innerHTML=`
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <h2 style="margin:0;color:var(--t);font-size:17px;text-transform:none">✨ Scanner un repas par IA</h2>
-      <button class="btn o sm" type="button" onclick="$('#dlg').close()">✕</button>
+      <h2 style="margin:0;color:var(--t);font-size:17px">Analyse photo IA</h2>
+      <button class="btn ghost sm" type="button" onclick="$('#dlg').close()">✕</button>
     </div>
 
     ${!hasKey?`
       <div class="card warn" style="padding:10px 12px;margin-bottom:10px">
         <div class="row" style="justify-content:space-between">
           <b style="font-size:13px">Configuration unique (clé Gemini)</b>
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#FDE68A">Créer ma clé gratuite ↗</a>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:var(--p)">Créer une clé ↗</a>
         </div>
-        <div class="mut-sm" style="margin:4px 0 6px">Stockée uniquement sur ton téléphone, jamais sur GitHub.</div>
+        <div class="mut-sm" style="margin:4px 0 6px">Stockée uniquement sur cet appareil.</div>
         <div class="row">
           <input id="ai-inline-key" type="password" placeholder="Colle ta clé AIzaSy..." style="flex:1">
           <button class="btn sm" type="button" onclick="saveInlineGeminiKey()">Activer</button>
         </div>
       </div>`
     :`<div class="row mut-sm" style="justify-content:space-between;margin-bottom:8px">
-        <span class="tag ok">Clé Gemini active ✓</span>
-        <button class="btn o sm" type="button" style="padding:3px 8px;font-size:11px" onclick="$('#dlg').close();openSettings()">⚙ Clé / Modèle</button>
+        <span class="ex-done-txt">Clé Gemini active ✓</span>
+        <button class="link-btn" type="button" onclick="$('#dlg').close();openSettings()">Clé & modèle ›</button>
       </div>`}
 
     <div class="scan-drop">
       ${aiState.imgPreview?`<img src="${aiState.imgPreview}" class="scan-preview" alt="Aperçu repas">`:`<div class="mut-sm" style="margin-bottom:8px">Prends ton assiette en photo ou choisis une image</div>`}
       <div class="row" style="justify-content:center;gap:8px">
-        <label class="btn sm" style="margin:0;color:#fff;cursor:pointer">
-          📸 Appareil photo
+        <label class="btn sm" style="margin:0;cursor:pointer">
+          ${IC.camera}<span>Appareil photo</span>
           <input type="file" accept="image/*" capture="environment" style="display:none" onchange="onAiPhotoPicked(this)">
         </label>
-        <label class="btn o sm" style="margin:0;color:var(--t);cursor:pointer">
-          🖼 Photothèque
+        <label class="btn o sm" style="margin:0;cursor:pointer">
+          ${IC.photo}<span>Photothèque</span>
           <input type="file" accept="image/*" style="display:none" onchange="onAiPhotoPicked(this)">
         </label>
       </div>
@@ -311,14 +311,14 @@ function renderAiModal(){
         <option value="gemini-4-argon" ${mod==='gemini-4-argon'?'selected':''}>Gemini 4 Argon</option>
         <option value="gemini-3.8-flash" ${mod==='gemini-3.8-flash'?'selected':''}>Gemini 3.8 Flash</option>
       </select>
-      <button class="btn" type="button" onclick="analyzeMealPhoto()" ${aiState.loading?'disabled':''}>${aiState.loading?'Analyse IA…':'Analyser ✨'}</button>
+      <button class="btn" type="button" onclick="analyzeMealPhoto()" ${aiState.loading?'disabled':''}>${aiState.loading?'Analyse…':'Analyser'}</button>
     </div>
 
-    ${aiState.loading?`<div class="mut-sm" style="text-align:center;margin-top:10px;color:#DDD6FE"> Reconnaissance des aliments et calcul des macros en cours…</div>`:''}
-    ${aiState.err?`<div class="card" style="border-color:rgba(244,63,94,.5);margin-top:10px;padding:9px 11px;color:#FDA4AF;font-size:12.5px">${esc(aiState.err)}</div>`:''}
+    ${aiState.loading?`<div class="mut-sm" style="text-align:center;margin-top:10px">Reconnaissance des aliments et calcul des macros…</div>`:''}
+    ${aiState.err?`<div class="card" style="border-color:rgba(255,69,58,.4);margin-top:10px;padding:9px 11px;color:var(--err);font-size:12.5px">${esc(aiState.err)}</div>`:''}
 
     ${res?`
-      <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(139,92,246,.22)">
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)">
         <label style="margin-top:0">Nom du repas détecté</label>
         <input id="ai-title" value="${esc(res.mealTitle)}">
         ${res.note?`<div class="mut-sm" style="margin-top:4px">${esc(res.note)}</div>`:''}
@@ -410,18 +410,18 @@ async function openBarcodeModal(){
   await stopBarcodeCam();
   $('#dlg').innerHTML=`
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <h2 style="margin:0;color:var(--t);font-size:17px;text-transform:none">📷 Scanner un code-barres</h2>
-      <button class="btn o sm" type="button" onclick="$('#dlg').close()">✕</button>
+      <h2 style="margin:0;color:var(--t);font-size:17px">Scanner un code-barres</h2>
+      <button class="btn ghost sm" type="button" onclick="$('#dlg').close()">✕</button>
     </div>
     <div id="bc-reader" class="bc-box"></div>
     <div id="bc-status" class="mut-sm" style="text-align:center;margin:8px 0">Initialisation de la caméra…</div>
     <div class="row" style="justify-content:center;margin-bottom:10px">
-      <label class="btn o sm" style="margin:0;color:var(--t);cursor:pointer">
-        📸 Scanner depuis une photo
+      <label class="btn o sm" style="margin:0;cursor:pointer">
+        ${IC.camera}<span>Scanner depuis une photo</span>
         <input type="file" accept="image/*" capture="environment" style="display:none" onchange="scanBarcodePhoto(this)">
       </label>
     </div>
-    <div class="row" style="padding-top:8px;border-top:1px solid rgba(139,92,246,.18)">
+    <div class="row" style="padding-top:8px;border-top:1px solid var(--bd)">
       <input id="bc-manual" type="text" inputmode="numeric" placeholder="Ou saisir le code (ex : 3033490004743)" style="flex:1" onkeydown="if(event.key==='Enter')lookupBarcodeOFF(this.value)">
       <button class="btn sm" type="button" onclick="lookupBarcodeOFF($('#bc-manual').value)">Chercher</button>
     </div>`;

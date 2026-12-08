@@ -2,15 +2,12 @@
 function backup(){
   const foodDays=Object.keys(S.food||{}).length;
   $('#dlg').innerHTML=`
-    <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <h2 style="margin:0;color:var(--t);font-size:17px;text-transform:none">Sauvegarde JSON</h2>
-      <button class="btn o sm" onclick="$('#dlg').close()">✕</button>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0;color:var(--t);font-size:17px">Sauvegarde JSON</h2>
+      <button class="btn ghost sm" onclick="$('#dlg').close()">✕</button>
     </div>
-    <div class="row mut-sm" style="margin-bottom:8px;gap:10px">
-      <span class="tag">${S.exos.length} exercices</span>
-      <span class="tag">${S.logs.length} logs</span>
-      <span class="tag">${S.weights.length} pesées</span>
-      <span class="tag">${foodDays} j. nutrition</span>
+    <div class="mut-sm" style="margin-bottom:10px">
+      ${S.exos.length} exercices · ${S.logs.length} séances · ${S.weights.length} pesées · ${foodDays} j. nutrition
     </div>
     <textarea id="js">${esc(JSON.stringify(S,null,2))}</textarea>
     <div class="row" style="margin-top:10px">

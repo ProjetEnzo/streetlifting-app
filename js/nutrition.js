@@ -4,11 +4,11 @@ let searchResults=[],searchStatus='',selectedBase=null,searchBrand='',searchName
 
 function advice(){
   const {w}=wStats(),tw=getTargetW();
-  if(w.length<2)return`<div class="card mut">Enregistre au moins 2 pesées pour obtenir un ajustement calorique personnalisé (cible ${tw} kg).</div>`;
+  if(w.length<2)return`<div class="card mut">Enregistre au moins 2 pesées pour activer la recommandation calorique automatique (cible ${tw} kg).</div>`;
   const m=(w[w.length-1].kg+w[w.length-2].kg)/2;
-  if(m<tw-0.7)return`<div class="card warn">Moyenne des 2 dernières pesées : <b>${m.toFixed(1)} kg</b> (cible ${tw} kg) → suggestion : <b>+150 kcal de glucides</b> par jour.</div>`;
-  if(m>tw+0.7)return`<div class="card warn">Moyenne des 2 dernières pesées : <b>${m.toFixed(1)} kg</b> (cible ${tw} kg) → suggestion : <b>−150 kcal</b> par jour.</div>`;
-  return`<div class="card ok">Poids dans la zone cible (moyenne <b>${m.toFixed(1)} kg</b> pour ${tw} kg) : maintien optimal.</div>`;
+  if(m<tw-0.7)return`<div class="card warn">Moyenne des 2 dernières pesées : <b>${m.toFixed(1)} kg</b> (cible ${tw} kg) · suggestion : <b>+150 kcal de glucides</b> par jour.</div>`;
+  if(m>tw+0.7)return`<div class="card warn">Moyenne des 2 dernières pesées : <b>${m.toFixed(1)} kg</b> (cible ${tw} kg) · suggestion : <b>−150 kcal</b> par jour.</div>`;
+  return`<div class="card ok">Poids stabilisé dans la zone cible (moyenne <b>${m.toFixed(1)} kg</b> pour ${tw} kg).</div>`;
 }
 
 function foodList(){
@@ -16,17 +16,17 @@ function foodList(){
   return f.map((x,i)=>{
     const meta=[x.brand,x.grams?x.grams+' g':''].filter(Boolean).join(' · ');
     return `<div class="list-row">
-      <div>
-        <b>${esc(x.n)}</b>${meta?` <span class="tag">${esc(meta)}</span>`:''}
+      <div style="min-width:0">
+        <div style="font-weight:600;font-size:14px">${esc(x.n)}${meta?` <span class="mut-sm" style="font-weight:400">· ${esc(meta)}</span>`:''}</div>
         <div class="mut-sm">${Math.round(x.k)} kcal · P ${x.p}g · G ${x.c}g · L ${x.l}g</div>
       </div>
-      <div class="row" style="gap:5px;flex-wrap:nowrap">
-        <button class="btn o sq" onclick="pushFood({...S.food['${nutDate}'][${i}]})" title="Dupliquer" aria-label="Dupliquer">${IC.plus}</button>
-        <button class="btn o sq" onclick="editFood(${i})" title="Modifier" aria-label="Modifier">${IC.edit}</button>
-        <button class="btn d sq" onclick="delFood(${i})" title="Supprimer" aria-label="Retirer">${IC.trash}</button>
+      <div class="row" style="gap:4px;flex-wrap:nowrap">
+        <button class="btn ghost sq" onclick="pushFood({...S.food['${nutDate}'][${i}]})" title="Dupliquer" aria-label="Dupliquer">${IC.plus}</button>
+        <button class="btn ghost sq" onclick="editFood(${i})" title="Modifier" aria-label="Modifier">${IC.edit}</button>
+        <button class="btn ghost sq" style="color:var(--t3)" onclick="delFood(${i})" title="Supprimer" aria-label="Retirer">${IC.trash}</button>
       </div>
     </div>`;
-  }).join('')||`<div class="mut">Aucun aliment enregistré le ${fmtDate(nutDate)}.</div>`;
+  }).join('')||`<div class="mut-sm">Aucun aliment enregistré le ${fmtDate(nutDate)}.</div>`;
 }
 
 function pushFood(x){
@@ -43,8 +43,8 @@ function editFood(i){
   const item=(S.food[nutDate]||[])[i];if(!item)return;
   $('#dlg').innerHTML=`
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <h2 style="margin:0;color:var(--t);font-size:17px;text-transform:none">Modifier l’aliment</h2>
-      <button class="btn o sm" onclick="$('#dlg').close()">✕</button>
+      <h2 style="margin:0;color:var(--t);font-size:17px">Modifier l’aliment</h2>
+      <button class="btn ghost sm" onclick="$('#dlg').close()">✕</button>
     </div>
     <label>Nom</label><input id="ef-n" value="${esc(item.n)}">
     <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
@@ -104,7 +104,7 @@ function applyGramConversion(){
   $('#f-l').value=+(selectedBase.l*r).toFixed(1);
   const pill=$('#conv-pill');
   if(pill){
-    pill.innerHTML=`Conversion <b>${searchGrams} g</b> (base 100 g : ${Math.round(selectedBase.k)} kcal · P ${selectedBase.p}g · G ${selectedBase.c}g · L ${selectedBase.l}g) → <b>${$('#f-k').value} kcal · P ${$('#f-p').value}g · G ${$('#f-c').value}g · L ${$('#f-l').value}g</b>`;
+    pill.innerHTML=`Portion <b>${searchGrams} g</b> → <b>${$('#f-k').value} kcal</b> · P ${$('#f-p').value}g · G ${$('#f-c').value}g · L ${$('#f-l').value}g <span class="mut-sm">(base 100g : ${Math.round(selectedBase.k)} kcal)</span>`;
   }
 }
 
@@ -123,7 +123,7 @@ function selectProduct(idx){
     $('#search-area').appendChild(d);
     applyGramConversion();
   }
-  toast('Produit sélectionné : '+item.name);
+  toast('Sélectionné : '+item.name);
 }
 
 async function queryOFF(terms){
@@ -165,7 +165,7 @@ async function searchFoodOnline(){
   const gVal=parseFloat($('#f-grams')?.value);
   if(!isNaN(gVal)&&gVal>0)searchGrams=gVal;
 
-  if(!searchName&&!searchBrand){toast('Entre au moins le nom de l’aliment ou la marque');return}
+  if(!searchName&&!searchBrand){toast('Indique le nom de l’aliment ou la marque');return}
   searchStatus='loading';searchResults=[];renderSearchArea();
 
   try{
@@ -188,25 +188,25 @@ function renderSearchArea(){
   const box=$('#search-area');if(!box)return;
   let html='';
   if(searchStatus==='loading'){
-    html='<div class="mut-sm" style="margin-top:8px">Recherche sur Open Food Facts en cours…</div>';
+    html='<div class="mut-sm" style="margin-top:8px">Recherche Open Food Facts…</div>';
   }else if(searchStatus==='err'){
-    html='<div class="mut-sm" style="margin-top:8px;color:#FDA4AF">Impossible de joindre Open Food Facts pour le moment. Tu peux saisir les macros manuellement.</div>';
+    html='<div class="mut-sm" style="margin-top:8px;color:var(--err)">Connexion à Open Food Facts indisponible. Saisis les macros ci-dessous.</div>';
   }else if(searchStatus==='empty'){
-    html='<div class="mut-sm" style="margin-top:8px">Aucun produit trouvé avec valeurs nutritionnelles. Essaie un nom plus simple ou saisis manuellement.</div>';
+    html='<div class="mut-sm" style="margin-top:8px">Aucun produit correspondant. Essaie un terme plus simple ou saisis manuellement.</div>';
   }else if(searchResults.length){
     html=`<div class="food-results">${searchResults.map((r,i)=>`
       <div class="food-res ${selectedBase&&selectedBase.name===r.name&&selectedBase.brand===r.brand?'sel':''}" onclick="selectProduct(${i})">
         ${r.img?`<img src="${esc(r.img)}" alt="">`:''}
         <div style="flex:1;min-width:0">
-          <div style="font-weight:700;font-size:13px">${esc(r.name)}${r.brand?` <span class="tag">${esc(r.brand)}</span>`:''}</div>
-          <div class="mut-sm">Pour 100 g : <b>${r.k} kcal</b> · P ${r.p}g · G ${r.c}g · L ${r.l}g</div>
+          <div style="font-weight:600;font-size:13px">${esc(r.name)}${r.brand?` <span class="mut-sm" style="font-weight:400">· ${esc(r.brand)}</span>`:''}</div>
+          <div class="mut-sm">100 g : <b style="color:var(--t)">${r.k} kcal</b> · P ${r.p}g · G ${r.c}g · L ${r.l}g</div>
         </div>
         <span class="btn o sm">Choisir</span>
       </div>`).join('')}</div>`;
   }
   if(selectedBase){
     const r=searchGrams/100;
-    html+=`<div id="conv-pill" class="conv-pill">Conversion <b>${searchGrams} g</b> (base 100 g : ${Math.round(selectedBase.k)} kcal · P ${selectedBase.p}g · G ${selectedBase.c}g · L ${selectedBase.l}g) → <b>${Math.round(selectedBase.k*r)} kcal · P ${+(selectedBase.p*r).toFixed(1)}g · G ${+(selectedBase.c*r).toFixed(1)}g · L ${+(selectedBase.l*r).toFixed(1)}g</b></div>`;
+    html+=`<div id="conv-pill" class="conv-pill">Portion <b>${searchGrams} g</b> → <b>${Math.round(selectedBase.k*r)} kcal</b> · P ${+(selectedBase.p*r).toFixed(1)}g · G ${+(selectedBase.c*r).toFixed(1)}g · L ${+(selectedBase.l*r).toFixed(1)}g <span class="mut-sm">(base 100g : ${Math.round(selectedBase.k)} kcal)</span></div>`;
   }
   box.innerHTML=html;
 }
@@ -222,7 +222,7 @@ function addFood(){
   if(grams)x.grams=grams;
   if(selectedBase)x.base100={k:selectedBase.k,p:selectedBase.p,c:selectedBase.c,l:selectedBase.l};
   x.k=g('#f-k')||Math.round(x.p*4+x.c*4+x.l*9);
-  if(x.k===0&&x.p===0&&x.c===0&&x.l===0){toast('Indique au moins une valeur ou cherche le produit');return}
+  if(x.k===0&&x.p===0&&x.c===0&&x.l===0){toast('Indique une valeur ou recherche un produit');return}
   if($('#f-fav').checked)S.favs.push({...x});
   selectedBase=null;searchResults=[];searchStatus='';searchName='';searchBrand='';searchGrams=100;
   pushFood(x);
@@ -245,45 +245,43 @@ function delFav(i){S.favs.splice(i,1);save();render();toast('Favori retiré')}
 
 function render(){
   renderNav('nut');
-  const {w}=wStats(),lw=w.length?w[w.length-1].kg:'',t=tot(nutDate),tg=getTG();
+  const {w}=wStats(),lw=w.length?w[w.length-1].kg:'';
   const isToday=nutDate===today();
   const recentW=[...w].reverse().slice(0,5);
 
   const h=`
-    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
       <h1 style="margin:0">Nutrition</h1>
       <div class="row" style="gap:6px">
-        <button class="btn o sm" onclick="nutDate=addDays(nutDate,-1);render()">←</button>
-        <span class="pill-badge"><strong>${isToday?'Aujourd’hui':fmtDate(nutDate)}</strong></span>
-        <button class="btn o sm" onclick="nutDate=addDays(nutDate,1);render()" ${isToday?'disabled style="opacity:.4"':''}>→</button>
-        ${!isToday?`<button class="btn sm" onclick="nutDate=today();render()">Auj.</button>`:''}
+        <div class="date-nav">
+          <button type="button" onclick="nutDate=addDays(nutDate,-1);render()" aria-label="Jour précédent">‹</button>
+          <span>${isToday?'Aujourd’hui':fmtDate(nutDate)}</span>
+          <button type="button" onclick="nutDate=addDays(nutDate,1);render()" ${isToday?'disabled':''} aria-label="Jour suivant">›</button>
+        </div>
+        ${!isToday?`<button class="btn o sm" onclick="nutDate=today();render()">Auj.</button>`:''}
       </div>
     </div>
 
     <div class="card">
       ${gauges(nutDate)}
-      <div class="row" style="justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid rgba(139,92,246,.14)">
-        <span class="mut-sm">Total : <b>${Math.round(t.k)}</b> / ${tg.k} kcal</span>
-        <button class="btn o sm" onclick="openSettings()">Modifier objectifs</button>
+      <div class="row" style="justify-content:flex-end;margin-top:10px">
+        <button class="link-btn" onclick="openSettings()">Modifier les objectifs ›</button>
       </div>
     </div>
 
     ${advice()}
 
+    <h2><span>Ajouter un repas</span></h2>
     <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <b>Ajouter un aliment / repas (${isToday?'aujourd’hui':fmtDate(nutDate)})</b>
-        <span class="tag">IA · Code-barres · Web</span>
-      </div>
       <div class="scan-bar">
-        <button class="btn" type="button" onclick="openAiScanModal()">✨ Repas IA</button>
-        <button class="btn o" type="button" onclick="openBarcodeModal()">📷 Code-Barres</button>
+        <button class="btn" type="button" onclick="openAiScanModal()">${IC.spark}<span>Photo IA</span></button>
+        <button class="btn o" type="button" onclick="openBarcodeModal()">${IC.barcode}<span>Code-barres</span></button>
       </div>
       <div class="nut-search-grid">
         <input id="f-n" placeholder="Aliment (ex : Skyr, Poulet)" value="${esc(searchName)}" onkeydown="if(event.key==='Enter')searchFoodOnline()">
-        <input id="f-brand" placeholder="Marque (ex : Danone, Bjorg)" value="${esc(searchBrand)}" onkeydown="if(event.key==='Enter')searchFoodOnline()">
-        <input id="f-grams" type="number" step="1" inputmode="decimal" placeholder="Grammes (g)" value="${searchGrams}" oninput="applyGramConversion()">
-        <button class="btn o" type="button" onclick="searchFoodOnline()">🔍 Chercher</button>
+        <input id="f-brand" placeholder="Marque (ex : Danone)" value="${esc(searchBrand)}" onkeydown="if(event.key==='Enter')searchFoodOnline()">
+        <input id="f-grams" type="number" step="1" inputmode="decimal" placeholder="g" value="${searchGrams}" oninput="applyGramConversion()">
+        <button class="btn o" type="button" onclick="searchFoodOnline()">${IC.search}<span>Chercher</span></button>
       </div>
       <div id="search-area"></div>
       <div class="nut-macro-grid">
@@ -293,36 +291,35 @@ function render(){
         <input id="f-l" type="number" step="0.1" inputmode="decimal" placeholder="L (g)" oninput="updateAutoKcal()">
       </div>
       <div class="row" style="margin-top:10px;justify-content:space-between">
-        <label class="mut row" style="gap:6px;cursor:pointer"><input id="f-fav" type="checkbox" style="width:auto"> ★ Enregistrer en favori</label>
-        <button class="btn" onclick="addFood()">+ Ajouter</button>
+        <label class="mut-sm row" style="gap:6px;cursor:pointer"><input id="f-fav" type="checkbox" style="width:auto"> Enregistrer en favori</label>
+        <button class="btn" onclick="addFood()">Ajouter</button>
       </div>
     </div>
 
-    ${S.favs.length?`<div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:6px"><b>Favoris (ajout rapide 1-clic)</b><span class="mut-sm">${S.favs.length} favoris</span></div>
+    ${S.favs.length?`<h2><span>Favoris</span><span class="mut-sm">${S.favs.length}</span></h2>
+    <div class="card">
       <div>${S.favs.map((f,i)=>`<span class="chip"><span onclick="pushFood({...S.favs[${i}]})">${esc(f.n)}${f.brand?' · '+esc(f.brand):''} · ${Math.round(f.k)} kcal</span><span class="del" onclick="delFav(${i})" aria-label="Retirer le favori">×</span></span>`).join('')}</div>
     </div>`:''}
 
+    <h2><span>Journal · ${isToday?'Aujourd’hui':fmtDate(nutDate)}</span><span class="mut-sm">${(S.food[nutDate]||[]).length} entrée(s)</span></h2>
     <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:6px"><b>Journal du ${isToday?'jour':fmtDate(nutDate)}</b><span class="mut-sm">${(S.food[nutDate]||[]).length} entrée(s)</span></div>
       ${foodList()}
     </div>
 
+    <h2><span>Pesée</span><span class="mut-sm">À jeun</span></h2>
     <div class="card">
-      <b>Pesée (${isToday?'aujourd’hui':fmtDate(nutDate)})</b>
-      <div class="row" style="margin-top:8px">
-        <input id="wk" type="number" step="0.1" inputmode="decimal" placeholder="kg" value="${lw}" style="width:100px">
-        <button class="btn" onclick="addW()">Enregistrer</button>
-        <span class="mut-sm">idéalement le même jour, à jeun</span>
+      <div class="row">
+        <input id="wk" type="number" step="0.1" inputmode="decimal" placeholder="kg" value="${lw}" style="width:96px">
+        <button class="btn o" onclick="addW()">Enregistrer</button>
       </div>
       ${recentW.length?`<div style="margin-top:10px">
-        ${recentW.map(x=>`<span class="chip">${fmtDate(x.date)} : <b>${x.kg} kg</b> <span class="del" onclick="delW('${x.date}')" title="Supprimer cette pesée">×</span></span>`).join('')}
+        ${recentW.map(x=>`<span class="chip">${fmtDate(x.date)} · <b>${x.kg} kg</b> <span class="del" onclick="delW('${x.date}')" title="Supprimer">×</span></span>`).join('')}
       </div>`:''}
     </div>
 
-    <div class="row" style="justify-content:space-between">
-      <button class="btn o" onclick="backup()">Sauvegarde / import JSON</button>
-      <button class="btn o" onclick="openSettings()">⚙ Objectifs</button>
+    <div class="row" style="justify-content:space-between;margin-top:14px">
+      <button class="btn o sm" onclick="backup()">Sauvegarde JSON</button>
+      <button class="btn o sm" onclick="openSettings()">${IC.gear}<span>Objectifs</span></button>
     </div>`;
 
   $('#app').innerHTML=h;

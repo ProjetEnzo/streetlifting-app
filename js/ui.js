@@ -1,4 +1,4 @@
-// Composants partagés : barre supérieure, navigation avec icônes, jauges, réglages
+// Composants partagés : barre supérieure Apple iOS, navigation, résumé linéaire macros, réglages
 // Bloque le zoom accidentel (pincement, double-tap) sur iOS / mobile pour une navigation fluide
 (function lockMobileZoom(){
   if(window.__zoomLocked)return;
@@ -25,7 +25,14 @@ const IC={
   edit:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
   gear:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0-4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
   clock:'<svg class="ic" style="width:12.5px;height:12.5px" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>',
-  plus:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+  plus:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  spark:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>',
+  camera:'<svg class="ic" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+  photo:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
+  barcode:'<svg class="ic" viewBox="0 0 24 24"><path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14"/></svg>',
+  search:'<svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>',
+  sync:'<svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5"/></svg>',
+  check:'<svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>'
 };
 
 function renderTopbar(){
@@ -38,12 +45,12 @@ function renderTopbar(){
   const days=workoutDays().length;
   bar.innerHTML=`<div class="topbar-in">
     <div class="brand">
-      <div class="brand-mark"><img src="assets/icon-192.png?v=10" alt=""></div>
-      <span>STREET<b>LIFTING</b></span>
+      <div class="brand-mark"><img src="assets/icon-192.png?v=13" alt=""></div>
+      <span>Streetlifting</span>
     </div>
     <div class="top-actions">
-      <span class="pill-badge"><strong>${days}</strong> séance${days>1?'s':''}</span>
-      <button class="btn o icon-btn" onclick="openSettings()" title="Objectifs & réglages" aria-label="Objectifs et réglages">${IC.gear}</button>
+      <span class="top-meta"><strong>${days}</strong> séance${days>1?'s':''}</span>
+      <button class="btn ghost icon-btn" onclick="openSettings()" title="Objectifs & réglages" aria-label="Objectifs et réglages">${IC.gear}</button>
     </div>
   </div>`;
 }
@@ -58,38 +65,34 @@ function icon(g){
   return exSceneSvg(g,g);
 }
 
-function gauge(lab,v,t,rest){
-  const C=163.4,pct=t>0?Math.min(v/t,1):0,d=pct*C;
-  const txt=rest?Math.max(0,Math.round(t-v)):Math.round(v);
-  const col=v>t?'#F43F5E':pct>=0.9?'#10B981':'#A855F7';
-  return `<div>
-    <svg viewBox="0 0 64 64">
-      <circle cx="32" cy="32" r="26" fill="none" stroke="#1E1633" stroke-width="6"/>
-      ${d>0?`<circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${d.toFixed(1)} ${C}" transform="rotate(-90 32 32)"/>`:''}
-      <text x="32" y="35" text-anchor="middle" fill="#F8FAFC" font-size="13" font-weight="800">${txt}</text>
-      <text x="32" y="45" text-anchor="middle" fill="#94A3B8" font-size="7.5" font-weight="600">${Math.round((v/(t||1))*100)}%</text>
-    </svg>
-    <div style="font-weight:600;color:var(--t);margin-top:2px">${lab}</div>
-    <div class="mut-sm">${rest?'/ '+t+' kcal':Math.round(v)+' / '+t+' g'}</div>
-  </div>`;
-}
-
+// Résumé linéaire Apple Health (remplace les 4 anneaux ronds)
 function gauges(dateStr=today()){
   const tg=getTG(),t=tot(dateStr);
-  const kcalM=(t.p*4)+(t.c*4)+(t.l*9);
-  const pPct=kcalM?Math.round((t.p*4/kcalM)*100):0;
-  const cPct=kcalM?Math.round((t.c*4/kcalM)*100):0;
-  const lPct=kcalM?Math.max(0,100-pPct-cPct):0;
-  return `<div class="gauges">${gauge('Kcal restantes',t.k,tg.k,1)}${gauge('Protéines',t.p,tg.p)}${gauge('Glucides',t.c,tg.c)}${gauge('Lipides',t.l,tg.l)}</div>
-  <div class="macro-stack" title="Répartition des macros">
-    <span style="width:${pPct}%;background:#A855F7"></span>
-    <span style="width:${cPct}%;background:#38BDF8"></span>
-    <span style="width:${lPct}%;background:#F59E0B"></span>
-  </div>
-  <div class="row mut-sm" style="justify-content:center;margin-top:6px;gap:12px">
-    <span><b style="color:#A855F7">●</b> P ${pPct}%</span>
-    <span><b style="color:#38BDF8">●</b> G ${cPct}%</span>
-    <span><b style="color:#F59E0B">●</b> L ${lPct}%</span>
+  const diff=Math.round(tg.k-t.k);
+  const over=diff<0;
+  const kPct=tg.k>0?Math.min(100,(t.k/tg.k)*100):0;
+
+  const mac=(lab,v,goal,col)=>{
+    const pct=goal>0?Math.min(100,(v/goal)*100):0;
+    return `<div class="mac-col">
+      <div class="mac-col-top"><span>${lab}</span><b>${Math.round(v)}<span style="color:var(--t3);font-weight:400">/${goal}g</span></b></div>
+      <div class="bar" style="margin:6px 0 0"><i style="width:${pct.toFixed(1)}%;background:${col}"></i></div>
+    </div>`;
+  };
+
+  return `<div class="mac-summary">
+    <div>
+      <div class="mac-cal-row">
+        <div class="mac-cal-big">${Math.abs(diff)}<small>kcal ${over?'dépassées':'restantes'}</small></div>
+        <div class="mut-sm"><b style="color:var(--t)">${Math.round(t.k)}</b> / ${tg.k} kcal</div>
+      </div>
+      <div class="bar" style="height:4px;margin:9px 0 0"><i style="width:${kPct.toFixed(1)}%;background:${over?'var(--err)':'var(--t)'}"></i></div>
+    </div>
+    <div class="mac-cols">
+      ${mac('Protéines',t.p,tg.p,'#9B8AFB')}
+      ${mac('Glucides',t.c,tg.c,'#64D2FF')}
+      ${mac('Lipides',t.l,tg.l,'#FF9F0A')}
+    </div>
   </div>`;
 }
 
@@ -97,8 +100,8 @@ function openSettings(){
   const tg=getTG(),tw=getTargetW();
   $('#dlg').innerHTML=`
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <h2 style="margin:0;color:var(--t);font-size:17px;text-transform:none">Objectifs personnels</h2>
-      <button class="btn o sm" onclick="$('#dlg').close()">✕</button>
+      <h2 style="margin:0;color:var(--t);font-size:17px">Objectifs & réglages</h2>
+      <button class="btn ghost sm" onclick="$('#dlg').close()">✕</button>
     </div>
     <label>Poids de corps cible (kg)</label>
     <input id="s-tw" type="number" step="0.5" value="${tw}">
@@ -110,10 +113,10 @@ function openSettings(){
     </div>
     <label>Lien application EXO (iPhone)</label>
     <input id="s-exo" type="url" value="${esc(getExoUrl())}" placeholder="https://apps.apple.com/app/id6450993070">
-    <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(139,92,246,.2)">
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)">
       <div class="row" style="justify-content:space-between">
         <label style="margin:0">Clé API Gemini (Scan Repas IA)</label>
-        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;color:#C084FC;text-decoration:none">Obtenir une clé ↗</a>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;color:var(--p);text-decoration:none">Obtenir une clé ↗</a>
       </div>
       <input id="s-gkey" type="password" value="${esc(getGeminiKey())}" placeholder="AIzaSy... (stockée uniquement sur cet appareil)" style="margin-top:4px">
       <label>Modèle d’analyse photo IA</label>

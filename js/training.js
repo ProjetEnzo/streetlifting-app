@@ -28,7 +28,7 @@ function startRest(sec,label){
     timer.sec--;
     if(timer.sec<=0){
       clearInterval(timer.iv);timer.running=false;timer.sec=0;
-      beep();toast('Repos terminé · Série suivante !');
+      beep();toast('Repos terminé · Série suivante');
     }
     updateTimerBar();
   },1000);
@@ -52,14 +52,14 @@ function updateTimerBar(){
   const ss=String(timer.sec%60).padStart(2,'0');
   el.innerHTML=`<div class="rest-bar">
     <div>
-      <div class="mut-sm" style="color:#DDD6FE">⏱ Repos · ${esc(timer.label)}</div>
+      <div class="row mut-sm" style="gap:5px;color:var(--t2)">${IC.clock}<span>Repos · ${esc(timer.label)}</span></div>
       <div class="rest-time">${mm}:${ss}</div>
     </div>
-    <div class="row">
-      <button class="btn o sm" onclick="adjTimer(-15)">-15s</button>
+    <div class="row" style="gap:5px">
+      <button class="btn o sm" onclick="adjTimer(-15)">−15s</button>
       <button class="btn o sm" onclick="adjTimer(15)">+15s</button>
       <button class="btn sm" onclick="toggleTimer()">${timer.running?'Pause':'Reprendre'}</button>
-      <button class="btn d sm" onclick="stopTimer()" aria-label="Fermer le chrono">✕</button>
+      <button class="btn ghost sm" onclick="stopTimer()" aria-label="Fermer le chrono">✕</button>
     </div>
   </div>`;
 }
@@ -84,7 +84,7 @@ function addSet(id){
   const curEst=ex.type==='pdc'?r:e1(w,r);
   if(autoRest)startRest(parseRestSeconds(ex.rest),ex.name);
   render();
-  toast(curEst>prevBest&&prevBest>0?'Nouveau PR battu ! ★':'Série enregistrée');
+  toast(curEst>prevBest&&prevBest>0?'Nouveau record personnel (PR)':'Série enregistrée');
 }
 
 function toggleExDone(id){
@@ -95,7 +95,7 @@ function toggleExDone(id){
   const next=!isExDone(ex);
   l.done=next;
   save();render();
-  toast(next?`${ex.name} validé ✓`:'Validation retirée');
+  toast(next?`${ex.name} validé`:'Validation retirée');
 }
 
 function undoSet(id){
@@ -113,8 +113,8 @@ function openSetEdit(id,idx){
   const s=l.sets[idx];
   $('#dlg').innerHTML=`
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <h2 style="margin:0;color:var(--t);font-size:17px;text-transform:none">Modifier la série #${idx+1}</h2>
-      <button class="btn o sm" onclick="$('#dlg').close()">✕</button>
+      <h2 style="margin:0;color:var(--t);font-size:17px">Modifier la série #${idx+1}</h2>
+      <button class="btn ghost sm" onclick="$('#dlg').close()">✕</button>
     </div>
     <div class="mut-sm">${esc(ex.name)}</div>
     ${ex.type==='pdc'?'':`<label>Charge (${ex.type==='lest'?'+ kg':'kg'})</label><input id="es-w" type="number" step="0.5" value="${s.w}">`}
@@ -145,7 +145,6 @@ function delSetAt(id,idx){
   save();$('#dlg').close();render();toast('Série supprimée');
 }
 
-// Retire l'exercice uniquement du jour courant (garde l'exercice et ses stats dans la bibliothèque)
 function delEx(id){
   const ex=S.exos.find(x=>x.id===id);
   if(!ex)return;
@@ -155,7 +154,6 @@ function delEx(id){
   save();render();toast(`Retiré du ${DAYS[day]}`);
 }
 
-// Suppression définitive (depuis la modale d'édition)
 function hardDelEx(id){
   if(!confirm('Supprimer définitivement cet exercice de tous les jours ainsi que tout son historique ?'))return;
   if(!Array.isArray(S.deletedExos))S.deletedExos=[];
@@ -190,7 +188,7 @@ function toggleLibDay(id,targetDay){
   ex.days=exists?cur.filter(d=>d!==targetDay):[...cur,targetDay];
   ex.day=ex.days[0]||'';
   save();render();renderLibItems();
-  toast(exists?`Retiré de ${DAYS[targetDay]}`:`Ajouté à ${DAYS[targetDay]} ✓`);
+  toast(exists?`Retiré de ${DAYS[targetDay]}`:`Ajouté à ${DAYS[targetDay]}`);
 }
 
 function renderLibItems(){
@@ -202,7 +200,7 @@ function renderLibItems(){
     return true;
   });
   if(!items.length){
-    box.innerHTML='<div class="mut-sm" style="padding:14px;text-align:center">Aucun exercice correspondant. Passe sur l’onglet « Créer un nouveau » !</div>';
+    box.innerHTML='<div class="mut-sm" style="padding:14px;text-align:center">Aucun exercice correspondant. Passe sur l’onglet « Créer » pour l’ajouter.</div>';
     return;
   }
   box.innerHTML=items.map(ex=>{
@@ -212,11 +210,11 @@ function renderLibItems(){
     return `<div class="lib-item">
       <div class="lib-thumb">${exSceneSvg(ex.scene||ex.id,ex.grp)}</div>
       <div style="flex:1;min-width:0">
-        <div style="font-weight:700;font-size:13.5px">${esc(ex.name)}</div>
+        <div style="font-weight:600;font-size:13.5px">${esc(ex.name)}</div>
         <div class="mut-sm">${esc(GRP_LABEL[ex.grp]||ex.grp)} · ${esc(ex.sets)}</div>
-        <div class="mut-sm" style="font-size:11px;color:#C4B5FD">Jours : ${esc(daysLabel)}</div>
+        <div class="mut-sm" style="font-size:11px">Jours : ${esc(daysLabel)}</div>
       </div>
-      <button type="button" class="btn ${onCur?'ok':''} sm" onclick="toggleLibDay('${ex.id}','${day}')">${onCur?'✓ '+DAY_SHORT[day]:'+ '+DAY_SHORT[day]}</button>
+      <button type="button" class="btn ${onCur?'ok':'o'} sm" onclick="toggleLibDay('${ex.id}','${day}')">${onCur?'✓ '+DAY_SHORT[day]:'+ '+DAY_SHORT[day]}</button>
     </div>`;
   }).join('');
 }
@@ -227,12 +225,12 @@ function renderAddModalBody(){
 
   if(addMode==='lib'){
     const grpBtns=['all',...Object.keys(GRP_LABEL)].map(g=>
-      `<button type="button" class="${libGrp===g?'on':''}" onclick="libGrp='${g}';renderAddModalBody()" style="padding:4px 10px;font-size:11.5px">${g==='all'?'Tous':GRP_LABEL[g]}</button>`
+      `<button type="button" class="${libGrp===g?'on':''}" onclick="libGrp='${g}';renderAddModalBody()">${g==='all'?'Tous':GRP_LABEL[g]}</button>`
     ).join('');
     body.innerHTML=`
-      <div class="mut-sm" style="margin-bottom:8px">Choisis un exercice existant pour placer sa carte 3D sur <b>${DAYS[day]}</b> (conserve le même historique de stats et PR).</div>
-      <input id="lib-q" placeholder="Rechercher un exercice (ex : Dips, Pec Fly, Curl…)" value="${esc(libQuery)}" oninput="libQuery=this.value;renderLibItems()">
-      <div class="tabs" style="margin:8px 0 4px">${grpBtns}</div>
+      <div class="mut-sm" style="margin-bottom:8px">Sélectionne un exercice pour l’afficher sur <b style="color:var(--t)">${DAYS[day]}</b> (conserve l’historique et les PR).</div>
+      <input id="lib-q" placeholder="Rechercher (ex : Dips, Pec Fly, Curl…)" value="${esc(libQuery)}" oninput="libQuery=this.value;renderLibItems()">
+      <div class="tabs sub" style="margin:8px 0 4px">${grpBtns}</div>
       <div id="lib-results" class="lib-list"></div>
       <div class="row" style="margin-top:12px;justify-content:flex-end">
         <button class="btn" type="button" onclick="$('#dlg').close()">Terminé</button>
@@ -254,7 +252,7 @@ function exFormFields(ex){
   return `
     <label>Nom de l’exercice</label>
     <input id="n-name" maxlength="60" value="${ex?esc(ex.name):''}" placeholder="Ex : Dips anneaux lestés">
-    <label>Jours de la semaine (sélection multiple possible)</label>
+    <label>Jours planifiés</label>
     <div class="day-pills" id="n-days">
       ${Object.entries(DAYS).map(([k,v])=>`<button type="button" class="day-pill ${activeDays.includes(k)?'on':''}" data-day="${k}" onclick="this.classList.toggle('on')">${v}</button>`).join('')}
     </div>
@@ -264,7 +262,7 @@ function exFormFields(ex){
         <select id="n-grp">${Object.entries(GRP_LABEL).map(([k,v])=>`<option value="${k}" ${k===(ex?ex.grp:'pecs')?'selected':''}>${v}</option>`).join('')}</select>
       </div>
       <div>
-        <label>Illustration 3D</label>
+        <label>Modèle 3D</label>
         <select id="n-scene">
           <option value="" ${!sceneVal?'selected':''}>Auto (selon groupe)</option>
           ${P.map(p=>`<option value="${p.id}" ${sceneVal===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
@@ -323,8 +321,8 @@ function openAdd(editId=null){
   if(ex){
     $('#dlg').innerHTML=`
       <div class="row" style="justify-content:space-between;margin-bottom:6px">
-        <h2 style="margin:0;color:var(--t);font-size:17px;text-transform:none">Modifier l’exercice</h2>
-        <button class="btn o sm" type="button" onclick="$('#dlg').close()">✕</button>
+        <h2 style="margin:0;color:var(--t);font-size:17px">Modifier l’exercice</h2>
+        <button class="btn ghost sm" type="button" onclick="$('#dlg').close()">✕</button>
       </div>
       ${exFormFields(ex)}
       <div class="row" style="margin-top:14px;justify-content:space-between">
@@ -340,13 +338,13 @@ function openAdd(editId=null){
 
   addMode='lib';libQuery='';libGrp='all';
   $('#dlg').innerHTML=`
-    <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <h2 style="margin:0;color:var(--t);font-size:17px;text-transform:none">Ajouter sur ${DAYS[day]}</h2>
-      <button class="btn o sm" type="button" onclick="$('#dlg').close()">✕</button>
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0;color:var(--t);font-size:17px">Ajouter sur ${DAYS[day]}</h2>
+      <button class="btn ghost sm" type="button" onclick="$('#dlg').close()">✕</button>
     </div>
-    <div class="tabs" style="margin-bottom:10px">
-      <button type="button" class="on" data-addmode="lib" onclick="addMode='lib';renderAddModalBody()">Mes exercices & 3D</button>
-      <button type="button" data-addmode="new" onclick="addMode='new';renderAddModalBody()">+ Créer un nouveau</button>
+    <div class="seg full" style="margin-bottom:12px">
+      <button type="button" class="on" data-addmode="lib" onclick="addMode='lib';renderAddModalBody()">Catalogue 3D</button>
+      <button type="button" data-addmode="new" onclick="addMode='new';renderAddModalBody()">Créer</button>
     </div>
     <div id="add-body"></div>`;
   $('#dlg').showModal();
@@ -369,25 +367,28 @@ function exCard(ex){
 
   return `<div class="card ex ${isDone?'done-ex':''}">
     <div class="ex-top">
-      ${exVisual(ex,{badge:GRP_LABEL[ex.grp]})}
+      ${exVisual(ex)}
       <div class="ex-info">
         <div class="ex-head-row">
           <div>
-            <h3>${esc(ex.name)}${isPR?'<span class="pr">PR ★</span>':''}</h3>
-            <div class="row" style="gap:6px;margin:5px 0 4px">
-              <span class="tag ${isDone?'ok':''}">${isDone&&doneN<targetN?`Validé (${doneN}/${targetN}) ✓`:`${doneN}/${targetN} séries${isDone?' ✓':''}`}</span>
-              <button class="btn o sm" style="padding:3px 8px;font-size:11px;gap:4px" onclick="startRestById('${ex.id}')" title="Lancer le minuteur de repos">${IC.clock}<span>${esc(ex.rest)}</span></button>
-              ${otherDays.length?`<span class="mut-sm" style="font-size:11px">+ ${esc(otherDays.join(', '))}</span>`:''}
+            <h3>${esc(ex.name)}${isPR?'<span class="pr">PR</span>':''}</h3>
+            <div class="ex-meta">
+              <span class="${isDone?'ex-done-txt':''}">${doneN}/${targetN} séries${isDone?' ✓':''}</span>
+              <span class="dot">·</span>
+              <span>${esc(ex.sets)}</span>
+              <span class="dot">·</span>
+              <button type="button" class="rest-inline" onclick="startRestById('${ex.id}')" title="Lancer le minuteur de repos">${IC.clock}<span>${esc(ex.rest)}</span></button>
+              ${otherDays.length?`<span class="dot">·</span><span class="mut-sm">+${esc(otherDays.join(', '))}</span>`:''}
             </div>
           </div>
           <div class="ex-actions">
-            <button class="btn ${isDone?'ok':'o'} sm" style="height:31px" onclick="toggleExDone('${ex.id}')" title="${isDone?'Retirer la validation':'Valider cet exercice'}">${isDone?'✓ Validé':'✓ Valider'}</button>
-            <button class="btn o sq" onclick="openAdd('${ex.id}')" title="Modifier / changer les jours" aria-label="Modifier">${IC.edit}</button>
-            <button class="btn d sq" onclick="delEx('${ex.id}')" title="Retirer de ${DAYS[day]}" aria-label="Retirer">${IC.trash}</button>
+            <button class="btn ${isDone?'ok':'o'} sm" style="height:30px" onclick="toggleExDone('${ex.id}')" title="${isDone?'Retirer la validation':'Valider cet exercice'}">${isDone?'✓ Validé':'Valider'}</button>
+            <button class="btn ghost sq" onclick="openAdd('${ex.id}')" title="Modifier / changer les jours" aria-label="Modifier">${IC.edit}</button>
+            <button class="btn ghost sq" style="color:var(--t3)" onclick="delEx('${ex.id}')" title="Retirer de ${DAYS[day]}" aria-label="Retirer">${IC.trash}</button>
           </div>
         </div>
-        <div class="mut-sm">${esc(ex.sets)} · ${esc(ex.goal)}</div>
-        ${last?`<div class="mut-sm" style="margin-top:3px">Dernière (${fmtDate(last.date)}) : <b style="color:var(--t)">${fmtNum(last.best)}${unit}</b> · 1RM <b style="color:#C084FC">${fmtNum(last.est)}${unit}</b></div>`:''}
+        <div class="mut-sm" style="margin-top:4px">${esc(ex.goal)}</div>
+        ${last?`<div class="mut-sm" style="margin-top:2px">Dernière (${fmtDate(last.date)}) : <b style="color:var(--t)">${fmtNum(last.best)}${unit}</b> · 1RM <b style="color:var(--p)">${fmtNum(last.est)}${unit}</b></div>`:''}
       </div>
     </div>
 
@@ -411,9 +412,9 @@ function exCard(ex){
         ${l.sets.map((s,idx)=>{
           const sEst=ex.type==='pdc'?s.r:e1(s.w,s.r);
           const hitPR=prevBestEst>0&&sEst>prevBestEst;
-          return `<span class="chip ${hitPR?'pr-chip':''}" onclick="openSetEdit('${ex.id}',${idx})" title="Cliquer pour modifier ou supprimer">${ex.type==='pdc'?s.r+' reps':s.w+' × '+s.r}</span>`;
+          return `<span class="chip ${hitPR?'pr-chip':''}" onclick="openSetEdit('${ex.id}',${idx})" title="Modifier ou supprimer">${ex.type==='pdc'?s.r+' reps':s.w+' × '+s.r}</span>`;
         }).join('')}
-        <span class="mut-sm" style="margin-left:4px">${ex.type==='pdc'?todayVol+' reps':Math.round(todayVol)+' kg vol.'}</span>
+        <span class="mut-sm" style="margin-left:4px">${ex.type==='pdc'?todayVol+' reps':Math.round(todayVol)+' kg'}</span>
       </div>`:''}
     </div>
   </div>`;
@@ -436,16 +437,15 @@ function render(){
   renderNav('train');
   const cyc=typeof getCycle==='function'?getCycle():{week:1};
   const headerHtml=`
-    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
       <h1 style="margin:0">Entraînement</h1>
-      <div class="row" style="gap:8px">
-        <button class="btn ${trainView==='cycle'?'':'o'} sm" onclick="switchTrainView('${trainView==='cycle'?'prog':'cycle'}')">
-          ${trainView==='cycle'?'← Séances libres':`Cycle 8 Sem. (S${cyc.week})`}
-        </button>
-        <label class="mut-sm row" style="gap:5px;cursor:pointer">
-          <input type="checkbox" ${autoRest?'checked':''} onchange="autoRest=this.checked" style="width:auto"> Chrono
-        </label>
-      </div>
+      <label class="mut-sm row" style="gap:6px;cursor:pointer">
+        <input type="checkbox" ${autoRest?'checked':''} onchange="autoRest=this.checked" style="width:auto"> Chrono auto
+      </label>
+    </div>
+    <div class="seg full" style="margin-bottom:12px">
+      <button type="button" class="${trainView==='prog'?'on':''}" onclick="switchTrainView('prog')">Programme hebdo</button>
+      <button type="button" class="${trainView==='cycle'?'on':''}" onclick="switchTrainView('cycle')">Cycle 8 sem. (${cyc.week===8?'Deload':'S'+cyc.week})</button>
     </div>
     <div id="rest-bar"></div>`;
 
@@ -474,21 +474,21 @@ function render(){
   }).join('');
 
   const grpPills=['all',...new Set(allDayExos.map(e=>e.grp))].map(g=>
-    `<button class="${filterGrp===g?'on':''}" onclick="filterGrp='${g}';render()" style="padding:5px 11px;font-size:12px">${g==='all'?'Tous':GRP_LABEL[g]||g}</button>`
+    `<button class="${filterGrp===g?'on':''}" onclick="filterGrp='${g}';render()">${g==='all'?'Tous':GRP_LABEL[g]||g}</button>`
   ).join('');
 
   const h=headerHtml+`
     <div class="tabs">${tabsHtml}</div>
     <div class="card" style="padding:11px 14px">
-      <div class="row" style="justify-content:space-between">
-        <span class="mut-sm"><b>${DAYS[day]}</b> · ${completed}/${allDayExos.length} exercices complétés (${pct}%)</span>
-        <span class="tag">${Math.round(dayVol)} kg soulevés aujourd’hui</span>
+      <div class="row" style="justify-content:space-between;font-size:12.5px">
+        <span class="mut"><b style="color:var(--t)">${DAYS[day]}</b> · ${completed}/${allDayExos.length} complétés</span>
+        <span class="mut-sm">${Math.round(dayVol)} kg soulevés</span>
       </div>
       <div class="bar" style="margin-bottom:0"><i style="width:${pct}%"></i></div>
     </div>
-    ${allDayExos.length>2?`<div class="tabs" style="margin-bottom:10px">${grpPills}</div>`:''}
-    ${shown.map(exCard).join('')||`<div class="card mut">Aucun exercice programmé le ${DAYS[day]}. Clique ci-dessous pour ajouter tes exercices 3D !</div>`}
-    <button class="btn" style="width:100%;margin-top:4px" onclick="openAdd()">+ Ajouter un exercice sur ${DAYS[day]}</button>`;
+    ${allDayExos.length>2?`<div class="tabs sub">${grpPills}</div>`:''}
+    ${shown.map(exCard).join('')||`<div class="card mut">Aucun exercice planifié le ${DAYS[day]}. Ajoute un exercice ci-dessous.</div>`}
+    <button class="btn o" style="width:100%;margin-top:4px" onclick="openAdd()">+ Ajouter un exercice sur ${DAYS[day]}</button>`;
 
   $('#app').innerHTML=h;
   updateTimerBar();

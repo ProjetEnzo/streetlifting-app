@@ -477,17 +477,12 @@ function exSceneSvg(id,grp){
 
 function exVisual(ex,opts={}){
   const large=!!opts.large;
-  const tag=opts.badge||GRP_LABEL[ex.grp]||'Force';
   const clickAttr=opts.noModal?'':`onclick="openExModal('${ex.id}')" title="Voir la fiche 3D & points clés"`;
   return `<div class="ex-stage${large?' lg':''}" ${clickAttr} data-tilt="1">
     <div class="ex-card3d">
       <div class="ex-layer-grid"></div>
       <div class="ex-glare"></div>
       <div class="ex-layer-art">${exSceneSvg(ex.scene||ex.id,ex.grp)}</div>
-      <div class="ex-layer-hud">
-        <span class="ex-badge-3d">${esc(tag)}</span>
-        ${large?'':`<span class="ex-zoom-hint">3D ↗</span>`}
-      </div>
     </div>
   </div>`;
 }
@@ -504,14 +499,14 @@ function bind3dTilts(){
       const r=stage.getBoundingClientRect();
       const x=((cx-r.left)/r.width-0.5)*2;
       const y=((cy-r.top)/r.height-0.5)*2;
-      card.style.transform=`rotateY(${(-10+x*18).toFixed(1)}deg) rotateX(${(6-y*16).toFixed(1)}deg) scale(1.03)`;
+      card.style.transform=`rotateY(${(-8+x*16).toFixed(1)}deg) rotateX(${(4-y*14).toFixed(1)}deg) scale(1.02)`;
     };
     stage.addEventListener('pointermove',e=>{
       if(e.pointerType==='touch'&&!isLarge)return;
       move(e.clientX,e.clientY);
     });
-    stage.addEventListener('pointerleave',()=>{card.style.transform='rotateY(-11deg) rotateX(6deg)';});
-    stage.addEventListener('pointerup',()=>{if(isLarge)card.style.transform='rotateY(-11deg) rotateX(6deg)';});
+    stage.addEventListener('pointerleave',()=>{card.style.transform='rotateY(-8deg) rotateX(4deg)';});
+    stage.addEventListener('pointerup',()=>{if(isLarge)card.style.transform='rotateY(-8deg) rotateX(4deg)';});
   });
 }
 
@@ -525,31 +520,31 @@ function openExModal(id){
   const bestW=ss.length?Math.max(...ss.map(s=>s.best)):0;
   const unit=ex.type==='pdc'?'reps':'kg';
   const warmups=ex.type!=='pdc'&&bestEst>0
-    ? [0.5,0.7,0.85,0.95].map(p=>`<span class="chip">${Math.round(p*100)}% : ${(bestEst*p).toFixed(1).replace('.0','')} kg</span>`).join('')
+    ? [0.5,0.7,0.85,0.95].map(p=>`<span class="chip">${Math.round(p*100)}% · ${(bestEst*p).toFixed(1).replace('.0','')} kg</span>`).join('')
     : '<span class="mut-sm">Enregistre au moins une série pour générer la montée en charge.</span>';
 
   $('#dlg').innerHTML=`
     <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:10px">
       <div>
-        <div class="tag">${esc(GRP_LABEL[ex.grp]||'Exercice')} · ${ex.type==='lest'?'Lesté':ex.type==='pdc'?'Poids du corps':'Charge libre'}</div>
-        <h2 style="margin:6px 0 2px;color:var(--t);font-size:18px;text-transform:none;letter-spacing:0">${esc(ex.name)}</h2>
+        <div class="eyebrow">${esc(GRP_LABEL[ex.grp]||'Exercice')} · ${ex.type==='lest'?'Lesté':ex.type==='pdc'?'Poids du corps':'Charge libre'}</div>
+        <h2 style="margin:2px 0;color:var(--t);font-size:18px">${esc(ex.name)}</h2>
         <div class="mut-sm">${esc(ex.sets)} · repos ${esc(ex.rest)}</div>
       </div>
-      <button class="btn o sm" onclick="$('#dlg').close()">✕</button>
+      <button class="btn ghost sm" onclick="$('#dlg').close()">✕</button>
     </div>
-    ${exVisual(ex,{large:true,noModal:true,badge:'APERÇU 3D'})}
-    <div class="mut-sm" style="text-align:center;margin:8px 0 12px">Déplace le curseur / doigt sur l’image pour explorer la perspective 3D</div>
-    <div class="card" style="padding:10px 12px;margin-bottom:10px">
-      <div class="mut-sm"><b>Muscles ciblés :</b> ${esc(meta.muscles)}</div>
-      <div class="mut-sm" style="margin-top:4px"><b>Objectif :</b> ${esc(ex.goal)}</div>
-      ${bestEst>0?`<div class="mut-sm" style="margin-top:4px;color:#DDD6FE"><b>Record actuel :</b> ${bestW.toFixed(1).replace('.0','')} ${unit} (1RM est. ${bestEst.toFixed(1).replace('.0','')} ${unit})</div>`:''}
+    ${exVisual(ex,{large:true,noModal:true})}
+    <div class="mut-sm" style="text-align:center;margin:8px 0 12px">Glisse sur le modèle pour orienter la vue 3D</div>
+    <div class="card" style="padding:11px 13px;margin-bottom:10px;background:var(--card-2)">
+      <div class="mut-sm"><b style="color:var(--t)">Muscles ciblés :</b> ${esc(meta.muscles)}</div>
+      <div class="mut-sm" style="margin-top:4px"><b style="color:var(--t)">Objectif :</b> ${esc(ex.goal)}</div>
+      ${bestEst>0?`<div class="mut-sm" style="margin-top:4px"><b style="color:var(--t)">Record actuel :</b> ${bestW.toFixed(1).replace('.0','')} ${unit} · 1RM est. ${bestEst.toFixed(1).replace('.0','')} ${unit}</div>`:''}
     </div>
     <div style="margin-bottom:10px">
-      <div class="mut-sm" style="font-weight:700;margin-bottom:4px">Points clés d’exécution</div>
+      <div class="mut-sm" style="font-weight:600;color:var(--t2);margin-bottom:4px">Points clés d’exécution</div>
       <ul style="margin:0;padding-left:18px;color:var(--t2);font-size:13px">${meta.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
     </div>
     <div>
-      <div class="mut-sm" style="font-weight:700;margin-bottom:4px">Gamme d’échauffement (base 1RM)</div>
+      <div class="mut-sm" style="font-weight:600;color:var(--t2);margin-bottom:5px">Gamme d’échauffement (base 1RM)</div>
       <div>${warmups}</div>
     </div>`;
   $('#dlg').showModal();

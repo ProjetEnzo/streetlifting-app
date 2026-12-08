@@ -32,46 +32,43 @@ function render(){
     </div>
 
     <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
         <select id="sel" onchange="sel=this.value;render()" style="flex:1 1 220px">
           ${S.exos.map(e=>`<option value="${e.id}" ${e.id===sel?'selected':''}>${esc(e.name)}</option>`).join('')}
         </select>
       </div>
 
-      ${ex?`<div class="row" style="gap:14px;align-items:center;margin-bottom:12px;flex-wrap:nowrap">
-        ${exVisual(ex,{badge:GRP_LABEL[ex.grp]})}
+      ${ex?`<div class="row" style="gap:14px;align-items:center;margin-bottom:14px;flex-wrap:nowrap">
+        ${exVisual(ex)}
         <div style="flex:1;min-width:0">
-          <div class="row" style="gap:6px;margin-bottom:6px">
-            <span class="tag">${ss.length} séance${ss.length>1?'s':''}</span>
-            ${diffE>0?`<span class="tag ok">+${fmtNum(diffE)}${unit} 1RM</span>`:''}
-          </div>
-          <div class="mut-sm">Meilleure perf : <b style="color:var(--t)">${fmtNum(bestW)}${unit}</b></div>
-          <div class="mut-sm">1RM estimé max : <b style="color:var(--n)">${fmtNum(bestE)}${unit}</b></div>
-          <div class="mut-sm" style="margin-top:4px">${esc(ex.goal)}</div>
+          <div class="eyebrow">${esc(GRP_LABEL[ex.grp]||ex.grp)} · ${ss.length} séance${ss.length>1?'s':''}${diffE>0?` · <span style="color:var(--ok)">+${fmtNum(diffE)}${unit} 1RM</span>`:''}</div>
+          <div class="mut-sm">Meilleure charge : <b style="color:var(--t)">${fmtNum(bestW)}${unit}</b></div>
+          <div class="mut-sm">1RM estimé max : <b style="color:var(--p)">${fmtNum(bestE)}${unit}</b></div>
+          <div class="mut-sm" style="margin-top:3px">${esc(ex.goal)}</div>
         </div>
       </div>`:''}
 
-      <div class="row" style="justify-content:space-between;margin-bottom:8px">
-        <div class="tabs" style="margin:0">
-          <button class="${mode==='load'?'on':''}" onclick="mode='load';render()" style="padding:5px 11px;font-size:12px">Charge & 1RM</button>
-          <button class="${mode==='vol'?'on':''}" onclick="mode='vol';render()" style="padding:5px 11px;font-size:12px">Volume</button>
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;gap:8px">
+        <div class="seg">
+          <button type="button" class="${mode==='load'?'on':''}" onclick="mode='load';render()">Charge & 1RM</button>
+          <button type="button" class="${mode==='vol'?'on':''}" onclick="mode='vol';render()">Volume</button>
         </div>
-        <div class="tabs" style="margin:0">
-          <button class="${range==='30d'?'on':''}" onclick="range='30d';render()" style="padding:5px 10px;font-size:12px">30j</button>
-          <button class="${range==='90d'?'on':''}" onclick="range='90d';render()" style="padding:5px 10px;font-size:12px">90j</button>
-          <button class="${range==='all'?'on':''}" onclick="range='all';render()" style="padding:5px 10px;font-size:12px">Tout</button>
+        <div class="seg">
+          <button type="button" class="${range==='30d'?'on':''}" onclick="range='30d';render()">30j</button>
+          <button type="button" class="${range==='90d'?'on':''}" onclick="range='90d';render()">90j</button>
+          <button type="button" class="${range==='all'?'on':''}" onclick="range='all';render()">Tout</button>
         </div>
       </div>
 
-      <div style="height:250px"><canvas id="c-ex"></canvas></div>
-      <div class="mut-sm" style="margin-top:8px">1RM estimé (Epley) = charge × (1 + reps / 30). Les points roses marquent les records (PR).</div>
+      <div style="height:245px"><canvas id="c-ex"></canvas></div>
+      <div class="mut-sm" style="margin-top:8px">1RM estimé (Epley) = charge × (1 + reps / 30). Les points violets indiquent les records (PR).</div>
     </div>
 
-    ${prs.length?`<h2>Derniers records personnels (PR)</h2>
+    ${prs.length?`<h2><span>Derniers records personnels</span></h2>
     <div class="card">
       ${prs.map(p=>`<div class="list-row" style="cursor:pointer" onclick="sel='${p.ex.id}';render()">
         <div>
-          <b>${esc(p.ex.name)}</b> <span class="pr">PR</span>
+          <b style="font-weight:600">${esc(p.ex.name)}</b> <span class="pr">PR</span>
           <div class="mut-sm">${p.date}</div>
         </div>
         <div style="text-align:right">
@@ -81,14 +78,14 @@ function render(){
       </div>`).join('')}
     </div>`:''}
 
-    <h2>Poids hebdomadaire (cible ${tw} kg)</h2>
+    <h2><span>Poids hebdomadaire</span><span class="mut-sm">Cible ${tw} kg</span></h2>
     <div class="card">
       ${w.length?`<div class="row mut-sm" style="gap:14px;margin-bottom:8px">
-        <span>Min : <b>${wMin} kg</b></span>
-        <span>Max : <b>${wMax} kg</b></span>
-        <span>Écart cible : <b>${(lw-tw>=0?'+':'')+(lw-tw).toFixed(1)} kg</b></span>
+        <span>Min : <b style="color:var(--t)">${wMin} kg</b></span>
+        <span>Max : <b style="color:var(--t)">${wMax} kg</b></span>
+        <span>Écart : <b style="color:var(--t)">${(lw-tw>=0?'+':'')+(lw-tw).toFixed(1)} kg</b></span>
       </div>`:''}
-      <div style="height:240px"><canvas id="c-w"></canvas></div>
+      <div style="height:230px"><canvas id="c-w"></canvas></div>
     </div>`;
 
   $('#app').innerHTML=h;

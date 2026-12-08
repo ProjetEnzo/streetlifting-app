@@ -20,7 +20,7 @@ const fmtKg=v=>{
   const r=Math.round(v*100)/100;
   return Number.isInteger(r)?String(r):String(r).replace(/\.0+$/,'');
 };
-const roundPlate=v=>Math.round(v*2)/2; // arrondi au 0.5 kg le plus proche pour disques réels
+const roundPlate=v=>Math.round(v*2)/2;
 
 function calcWeekPlan(wNum){
   const c=getCycle();
@@ -38,20 +38,20 @@ function calcWeekPlan(wNum){
 
   const s1=[
     {key:'act',exId:'trac',name:'Pull Up (Activation)',sets:1,reps:3,pct:0.20,kg:+(rm.trac*0.20).toFixed(2),rest:'2 min',note:'Montée explosive contrôlée (échauffement spécifique)'},
-    {key:'trac',exId:'trac',name:'Traction lestée',sets:wk.sets,reps:wk.reps,pct:base1,kg:+(rm.trac*base1).toFixed(2),rest:'3–4 min',note:'MONTER LE PLUS HAUT POSSIBLE !'},
+    {key:'trac',exId:'trac',name:'Traction lestée',sets:wk.sets,reps:wk.reps,pct:base1,kg:+(rm.trac*base1).toFixed(2),rest:'3–4 min',note:'Monter le plus haut possible à chaque répétition'},
     {key:'dips',exId:'dips',name:'Dips lesté',sets:wk.sets,reps:wk.reps,pct:base1,kg:+(rm.dips*base1).toFixed(2),rest:'3–4 min',note:'Amplitude complète contrôlée, verrouillage complet en haut'},
     {key:'sq',exId:'sq',name:'Squat lesté',sets:wk.sets,reps:wk.reps,pct:base1,kg:+(rm.sq*base1).toFixed(2),rest:'3–4 min',note:'Descente contrôlée sous la parallèle, gainage solide'}
   ];
 
   const s2=[
-    {key:'tracp',exId:'trac',name:'Pull Up Pause',sets:wk.sets,reps:wk.reps,pct:base2,kg:+(rm.trac*base2).toFixed(2),rest:'3 min',note:'Pause ton menton sur la barre à chaque répétition'},
+    {key:'tracp',exId:'trac',name:'Pull Up Pause',sets:wk.sets,reps:wk.reps,pct:base2,kg:+(rm.trac*base2).toFixed(2),rest:'3 min',note:'Pause menton au-dessus de la barre à chaque répétition'},
     {key:'dips',exId:'dips',name:'Dips lesté',sets:wk.sets,reps:wk.reps,pct:base2,kg:+(rm.dips*base2).toFixed(2),rest:'3 min',note:'Descente contrôlée, remontée explosive'},
     {key:'sq',exId:'sq',name:'Squat lesté',sets:wk.sets,reps:wk.reps,pct:base2,kg:+(rm.sq*base2).toFixed(2),rest:'3 min',note:'Contrôle de la trajectoire, poussée explosive'}
   ];
 
   if(rm.mu>0){
-    s1.splice(1,0,{key:'mu',exId:'mu',name:'Muscle-up lesté',sets:wk.sets,reps:Math.min(5,wk.reps),pct:base1,kg:+(rm.mu*base1).toFixed(2),rest:'3–4 min',note:'Tirage explosif + transition propre au-dessus de la barre'});
-    s2.unshift({key:'mu',exId:'mu',name:'Muscle-up lesté',sets:wk.sets,reps:Math.min(5,wk.reps),pct:base2,kg:+(rm.mu*base2).toFixed(2),rest:'3 min',note:'Contrôle technique & explosivité'});
+    s1.splice(1,0,{key:'mu',exId:'mu',name:'Muscle-up lesté',sets:wk.sets,reps:Math.min(5,wk.reps),pct:base1,kg:+(rm.mu*base1).toFixed(2),rest:'3–4 min',note:'Tirage explosif et transition propre au-dessus de la barre'});
+    s2.unshift({key:'mu',exId:'mu',name:'Muscle-up lesté',sets:wk.sets,reps:Math.min(5,wk.reps),pct:base2,kg:+(rm.mu*base2).toFixed(2),rest:'3 min',note:'Contrôle technique et explosivité'});
   }
 
   const sumVol=arr=>arr.reduce((a,x)=>a+x.sets*x.reps,0);
@@ -80,7 +80,7 @@ function syncCycleFromApp1RM(){
   if(m>0)c.mu=m;
   if(q>0)c.sq=q;
   save();render();
-  toast('1RM synchronisés depuis tes records ✓');
+  toast('1RM synchronisés depuis tes records');
 }
 
 function toggleCycleCfg(){
@@ -102,7 +102,6 @@ function selectCycleTab(t){
   save();render();
 }
 
-// Valide un exercice du cycle ET enregistre automatiquement ses séries dans le journal du jour
 function toggleCycleMove(wNum,sesKey,moveKey){
   const c=getCycle();
   const plan=calcWeekPlan(wNum);
@@ -128,7 +127,7 @@ function toggleCycleMove(wNum,sesKey,moveKey){
   save();
   if(autoRest)startRest(parseRestSeconds(mv.rest),mv.name);
   render();
-  toast(`${mv.sets}×${mv.reps} @ ${fmtKg(wRounded)} kg ajoutés à tes stats ✓`);
+  toast(`${mv.sets}×${mv.reps} @ ${fmtKg(wRounded)} kg enregistrés`);
 }
 
 function validateWholeCycleSession(wNum,sesKey){
@@ -147,7 +146,7 @@ function validateWholeCycleSession(wNum,sesKey){
     }
   });
   save();render();
-  toast(added?`Séance validée et enregistrée dans tes stats ✓`:'Séance déjà validée ✓');
+  toast(added?`Séance validée et enregistrée dans tes stats`:'Séance déjà validée');
 }
 
 function resetCycleProgress(){
@@ -160,28 +159,31 @@ function resetCycleProgress(){
 function renderCycleMoveCard(wNum,sesKey,mv){
   const c=getCycle();
   const k=`${wNum}-${sesKey}-${mv.key}`;
-  const doneDate=c.done[k];
-  const isDone=!!doneDate;
+  const isDone=!!c.done[k];
   const exObj=S.exos.find(x=>x.id===mv.exId)||{id:mv.exId,grp:mv.exId==='dips'?'pecs':mv.exId==='sq'?'jambes':'dos',name:mv.name};
-  const pctTxt=Math.round(mv.pct*100)+'%';
+  const pctTxt=Math.round(mv.pct*100)+'% 1RM';
   const wExact=fmtKg(mv.kg);
   const wDisc=fmtKg(roundPlate(mv.kg));
 
   return `<div class="card ex ${isDone?'done-ex':''}">
     <div class="ex-top">
-      ${exVisual(exObj,{badge:pctTxt+' 1RM'})}
+      ${exVisual(exObj)}
       <div class="ex-info">
         <div class="ex-head-row">
           <div>
             <h3>${esc(mv.name)}</h3>
-            <div class="row" style="gap:6px;margin:5px 0 4px">
-              <span class="tag ${isDone?'ok':''}">${mv.sets} × ${mv.reps} reps</span>
-              <span class="tag" style="background:rgba(168,85,247,.18);border-color:rgba(168,85,247,.42);color:#F3E8FF"><b>${wExact} kg</b>${wDisc!==wExact?` (disques ${wDisc})`:''}</span>
-              <button class="btn o sm" style="padding:3px 8px;font-size:11px;gap:4px" onclick="startRest(${parseRestSeconds(mv.rest)},'${esc(mv.name)}')">${IC.clock}<span>${esc(mv.rest)}</span></button>
+            <div class="ex-meta">
+              <b class="${isDone?'ex-done-txt':''}">${mv.sets} × ${mv.reps}</b>
+              <span class="dot">·</span>
+              <b>${wExact} kg</b>${wDisc!==wExact?`<span class="mut-sm">(disques ${wDisc})</span>`:''}
+              <span class="dot">·</span>
+              <span>${pctTxt}</span>
+              <span class="dot">·</span>
+              <button type="button" class="rest-inline" onclick="startRest(${parseRestSeconds(mv.rest)},'${esc(mv.name)}')">${IC.clock}<span>${esc(mv.rest)}</span></button>
             </div>
           </div>
           <div class="ex-actions">
-            <button class="btn ${isDone?'ok':'o'} sm" style="height:32px" onclick="toggleCycleMove(${wNum},'${sesKey}','${mv.key}')">${isDone?'✓ Validé':'✓ Valider & logger'}</button>
+            <button class="btn ${isDone?'ok':'o'} sm" style="height:30px" onclick="toggleCycleMove(${wNum},'${sesKey}','${mv.key}')">${isDone?'✓ Validé':'Valider & logger'}</button>
           </div>
         </div>
         <div class="cyc-note">${esc(mv.note)}</div>
@@ -206,7 +208,7 @@ function renderCycleTable(){
   }).join('');
 
   return `<div class="card">
-    <div style="font-weight:700;margin-bottom:8px">Synthèse Progression Séance 1 (S1 → Deload)</div>
+    <div style="font-weight:600;margin-bottom:8px">Synthèse progression · Séance 1 (S1 → Deload)</div>
     <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
       <table class="cyc-tbl">
         <thead>
@@ -230,23 +232,23 @@ function renderCycleView(){
     const p=calcWeekPlan(wk.w);
     const s1ok=p.s1.every(m=>c.done[`${wk.w}-s1-${m.key}`]);
     const s2ok=p.s2.every(m=>c.done[`${wk.w}-s2-${m.key}`]);
-    const mark=s1ok&&s2ok?' ✓':(s1ok||s2ok?' •':'');
+    const mark=s1ok&&s2ok?' ✓':(s1ok||s2ok?' ·':'');
     return `<button class="${c.week===wk.w?'on':''}" onclick="selectCycleWeek(${wk.w})">${esc(wk.label)}${mark}</button>`;
   }).join('');
 
   return `
-    <div class="card hi" style="padding:14px">
+    <div class="card">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div>
-          <span class="tag">Cycle Volume · 8 à 10 reps · +${fmtKg(c.inc)}%/sem</span>
-          <h3 style="margin-top:6px;font-size:16.5px">Objectif +5 kg (Traction · Dips · Squat)</h3>
-          <div class="mut-sm">1RM : Trac <b>+${fmtKg(c.trac)} kg</b> · Dips <b>+${fmtKg(c.dips)} kg</b> · Squat <b>${fmtKg(c.sq)} kg</b>${c.mu>0?` · MU <b>+${fmtKg(c.mu)} kg</b>`:''}</div>
+          <div class="eyebrow">Cycle Volume · 8–10 reps · +${fmtKg(c.inc)}%/sem</div>
+          <h3 style="font-size:16px">Objectif +5 kg · Traction, Dips & Squat</h3>
+          <div class="mut-sm" style="margin-top:3px">1RM : Trac <b style="color:var(--t)">+${fmtKg(c.trac)} kg</b> · Dips <b style="color:var(--t)">+${fmtKg(c.dips)} kg</b> · Squat <b style="color:var(--t)">${fmtKg(c.sq)} kg</b>${c.mu>0?` · MU <b style="color:var(--t)">+${fmtKg(c.mu)} kg</b>`:''}</div>
         </div>
-        <button class="btn o sm" onclick="toggleCycleCfg()">${c.showCfg?'Fermer 1RM':'Réglages 1RM'}</button>
+        <button class="btn o sm" onclick="toggleCycleCfg()">${c.showCfg?'Fermer':'1RM'}</button>
       </div>
 
       ${c.showCfg?`
-        <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)">
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)">
           <div class="cyc-inputs">
             <div><label class="mut-sm">1RM Traction (kg)</label><input type="number" step="0.5" inputmode="decimal" value="${c.trac}" onchange="updateCycleParam('trac',this.value)"></div>
             <div><label class="mut-sm">1RM Dips (kg)</label><input type="number" step="0.5" inputmode="decimal" value="${c.dips}" onchange="updateCycleParam('dips',this.value)"></div>
@@ -255,7 +257,7 @@ function renderCycleView(){
             <div><label class="mut-sm">Incrément / sem (%)</label><input type="number" step="0.5" inputmode="decimal" value="${c.inc}" onchange="updateCycleParam('inc',this.value)"></div>
           </div>
           <div class="row" style="margin-top:10px;justify-content:space-between">
-            <button class="btn o sm" onclick="syncCycleFromApp1RM()">⚡ Importer mes 1RM de l’app</button>
+            <button class="btn o sm" onclick="syncCycleFromApp1RM()">${IC.sync}<span>Importer mes 1RM</span></button>
             <button class="btn d sm" onclick="resetCycleProgress()">Réinitialiser coches</button>
           </div>
         </div>`:''}
@@ -263,32 +265,28 @@ function renderCycleView(){
 
     <div class="tabs">${weekTabs}</div>
 
-    <div class="tabs" style="margin-bottom:12px;display:grid;grid-template-columns:1fr 1fr 1fr">
-      <button class="${c.tab==='s1'?'on':''}" style="justify-content:center;padding:7px 6px;font-size:12px" onclick="selectCycleTab('s1')">Séance 1 (${Math.round(plan.base1*100)}%)</button>
-      <button class="${c.tab==='s2'?'on':''}" style="justify-content:center;padding:7px 6px;font-size:12px" onclick="selectCycleTab('s2')">Séance 2 (${Math.round(plan.base2*100)}%)</button>
-      <button class="${c.tab==='table'?'on':''}" style="justify-content:center;padding:7px 6px;font-size:12px" onclick="selectCycleTab('table')">Synthèse</button>
+    <div class="seg full" style="margin-bottom:12px">
+      <button type="button" class="${c.tab==='s1'?'on':''}" onclick="selectCycleTab('s1')">Séance 1 (${Math.round(plan.base1*100)}%)</button>
+      <button type="button" class="${c.tab==='s2'?'on':''}" onclick="selectCycleTab('s2')">Séance 2 (${Math.round(plan.base2*100)}%)</button>
+      <button type="button" class="${c.tab==='table'?'on':''}" onclick="selectCycleTab('table')">Synthèse</button>
     </div>
 
     ${c.tab==='table'?renderCycleTable():`
-      <div class="card" style="padding:10px 13px;border-color:rgba(168,85,247,.25)">
-        <div class="row" style="justify-content:space-between">
-          <span class="mut-sm" style="color:#DDD6FE"><b>${esc(plan.wk.title)} · ${sesKey==='s1'?'Séance 1':'Séance 2'}</b> — Échauffement général + montée de gamme progressive avant les séries.</span>
-        </div>
+      <div class="mut-sm" style="margin:0 2px 10px">
+        <b style="color:var(--t)">${esc(plan.wk.title)} · ${sesKey==='s1'?'Séance 1':'Séance 2'}</b> — Échauffement général puis montée de gamme progressive avant les séries.
       </div>
 
       ${curList.map(mv=>renderCycleMoveCard(c.week,sesKey,mv)).join('')}
 
-      <button class="btn ${allCurDone?'ok':''}" style="width:100%;margin-bottom:12px" onclick="validateWholeCycleSession(${c.week},'${sesKey}')">
-        ${allCurDone?'✓ Séance complète validée':'✓ Valider toute la '+(sesKey==='s1'?'Séance 1':'Séance 2')+' & enregistrer les séries'}
+      <button class="btn ${allCurDone?'ok':''}" style="width:100%;margin-bottom:14px" onclick="validateWholeCycleSession(${c.week},'${sesKey}')">
+        ${allCurDone?'✓ Séance complète validée':'Valider toute la '+(sesKey==='s1'?'Séance 1':'Séance 2')+' & enregistrer'}
       </button>
 
-      <div class="card">
-        <div style="font-weight:700;font-size:13.5px;margin-bottom:8px">Récapitulatif Volume & Tonnage — ${esc(plan.wk.title)}</div>
-        <div class="kpis" style="margin-bottom:0">
-          <div class="kpi"><div class="kl">Séance 1</div><div class="kv">${fmtKg(plan.ton1)} kg</div><div class="ks">${plan.vol1} répétitions</div></div>
-          <div class="kpi"><div class="kl">Séance 2</div><div class="kv">${fmtKg(plan.ton2)} kg</div><div class="ks">${plan.vol2} répétitions</div></div>
-          <div class="kpi" style="grid-column:span 2"><div class="kl">Tonnage hebdomadaire total</div><div class="kv" style="color:#C084FC">${fmtKg(plan.tonWeek)} kg</div><div class="ks">${plan.vol1+plan.vol2} reps cumulées sur la semaine</div></div>
-        </div>
+      <h2><span>Tonnage prévisionnel · ${esc(plan.wk.title)}</span></h2>
+      <div class="kpis" style="margin-bottom:0">
+        <div class="kpi"><div class="kl">Séance 1</div><div class="kv">${fmtKg(plan.ton1)} kg</div><div class="ks">${plan.vol1} répétitions</div></div>
+        <div class="kpi"><div class="kl">Séance 2</div><div class="kv">${fmtKg(plan.ton2)} kg</div><div class="ks">${plan.vol2} répétitions</div></div>
+        <div class="kpi" style="grid-column:span 2;border-right:0"><div class="kl">Total semaine</div><div class="kv">${fmtKg(plan.tonWeek)} kg</div><div class="ks">${plan.vol1+plan.vol2} répétitions cumulées</div></div>
       </div>
     `}`;
 }

@@ -1,13 +1,13 @@
-// Page Accueil : résumé séance, rangs Streetlifting, aperçu 3D, jauges et poids
+// Page Accueil : résumé séance, rangs Streetlifting groupés style Apple, aperçu 3D, macros et poids
 const RANK_TIERS=[
-  {name:'Fer',col:'#9CA3AF',glow:'rgba(156,163,175,.28)'},
-  {name:'Bronze',col:'#D97706',glow:'rgba(217,119,6,.32)'},
-  {name:'Argent',col:'#E2E8F0',glow:'rgba(226,232,240,.3)'},
-  {name:'Or',col:'#FACC15',glow:'rgba(250,204,21,.35)'},
-  {name:'Platine',col:'#22D3EE',glow:'rgba(34,211,238,.36)'},
-  {name:'Diamant',col:'#60A5FA',glow:'rgba(96,165,250,.4)'},
-  {name:'Maître',col:'#C084FC',glow:'rgba(192,132,252,.45)'},
-  {name:'Titan',col:'#F472B6',glow:'rgba(244,114,182,.55)'}
+  {name:'Fer',col:'#8E8E93'},
+  {name:'Bronze',col:'#C88A55'},
+  {name:'Argent',col:'#D1D1D6'},
+  {name:'Or',col:'#E5C158'},
+  {name:'Platine',col:'#64D2FF'},
+  {name:'Diamant',col:'#70A9FF'},
+  {name:'Maître',col:'#B4A5FC'},
+  {name:'Titan',col:'#F5F5F7'}
 ];
 
 const RANK_LIFTS=[
@@ -34,12 +34,12 @@ function rankCrestSvg(i,col){
   const inner=i>=7
     ? `<path d="M16 7l2.5 5 5.5.8-4 3.8 1 5.4-5-2.6-5 2.6 1-5.4-4-3.8 5.5-.8z" fill="${col}"/>`
     : i>=5
-    ? `<polygon points="16,7 23,15 16,24 9,15" fill="${col}" opacity=".9"/><polygon points="16,10 20,15 16,20 12,15" fill="#090912"/>`
+    ? `<polygon points="16,7 23,15 16,24 9,15" fill="${col}" opacity=".9"/><polygon points="16,10 20,15 16,20 12,15" fill="#141417"/>`
     : i>=3
     ? `<path d="M10 19l6-10 6 10-6-3z" fill="${col}"/>`
-    : `<path d="M11 17l5-6 5 6" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    : `<path d="M11 17l5-6 5 6" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
   return `<svg viewBox="0 0 32 32" aria-hidden="true">
-    <path d="M16 3l10 4.5v7.5c0 6.5-4.3 11.7-10 14-5.7-2.3-10-7.5-10-14V7.5z" fill="rgba(10,10,18,.9)" stroke="${col}" stroke-width="1.8"/>
+    <path d="M16 3l10 4.5v7.5c0 6.5-4.3 11.7-10 14-5.7-2.3-10-7.5-10-14V7.5z" fill="none" stroke="${col}" stroke-width="1.7"/>
     ${inner}
   </svg>`;
 }
@@ -49,11 +49,11 @@ function openRanksModal(){
   const g=rankState(tot3,GLOBAL_TH);
   const rows=RANK_TIERS.map((t,k)=>{
     const cur=k===g.i;
-    return `<div class="list-row" style="${cur?'background:rgba(139,92,246,.14);border-radius:10px;padding:8px 10px;':''}">
-      <div class="row" style="gap:8px">
-        <div style="width:26px;height:26px">${rankCrestSvg(k,t.col)}</div>
+    return `<div class="list-row" style="${cur?'background:var(--card-2);border-radius:8px;padding:8px 10px;border-bottom-color:transparent;':''}">
+      <div class="row" style="gap:9px">
+        <div style="width:24px;height:24px">${rankCrestSvg(k,t.col)}</div>
         <div>
-          <b style="color:${t.col}">${t.name}${cur?' (Actuel)':''}</b>
+          <b style="color:${t.col}">${t.name}${cur?' · Actuel':''}</b>
           <div class="mut-sm">Total Big 3 : ${GLOBAL_TH[k]} kg+</div>
         </div>
       </div>
@@ -65,10 +65,10 @@ function openRanksModal(){
 
   $('#dlg').innerHTML=`
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <h2 style="margin:0;color:var(--t);font-size:17px;text-transform:none">Paliers Ranked Streetlifting</h2>
-      <button class="btn o sm" onclick="$('#dlg').close()">✕</button>
+      <h2 style="margin:0;color:var(--t);font-size:17px">Paliers Streetlifting</h2>
+      <button class="btn ghost sm" onclick="$('#dlg').close()">✕</button>
     </div>
-    <div class="mut-sm" style="margin-bottom:8px">Chaque palier comporte 3 divisions (<b>III → II → I</b>) jusqu’au rang maximal <b>Titan</b>.</div>
+    <div class="mut-sm" style="margin-bottom:8px">Chaque palier comporte 3 divisions (<b style="color:var(--t)">III → II → I</b>) jusqu’au rang <b style="color:var(--t)">Titan</b>.</div>
     ${rows}`;
   $('#dlg').showModal();
 }
@@ -78,48 +78,46 @@ function ranks(){
   const tot3=best1RM('dips')+best1RM('trac')+best1RM('sq');
   const g=rankState(tot3,GLOBAL_TH);
 
-  const globalCard=`<div class="card rank-global" style="margin-bottom:10px">
-    <div class="row" style="gap:12px">
-      <div class="rank-crest" style="width:52px;height:52px;border-color:${g.tier.col}66;box-shadow:0 0 18px ${g.tier.glow}">${rankCrestSvg(g.i,g.tier.col)}</div>
-      <div>
-        <div class="mut-sm" style="text-transform:uppercase;letter-spacing:.06em">Rang Global · Total Big 3</div>
-        <div class="rank ${g.i>=6?'titan':''}" style="color:${g.tier.col}">${g.tier.name}${g.div}</div>
-        <div class="rank-sub"><b>${fmtNum(tot3)} kg</b> cumulés · ${g.nx!==undefined?`encore <b>+${fmtNum(g.need)} kg</b> pour ${RANK_TIERS[g.i+1].name}`:'Sommet atteint ★'}</div>
-      </div>
-    </div>
-    <div style="min-width:150px;flex:1 1 180px;max-width:260px">
-      <div class="row" style="justify-content:space-between;font-size:12px">
-        <span class="mut-sm">Progression palier</span>
-        <b style="color:${g.tier.col}">${Math.round(g.pct)}%</b>
-      </div>
-      <div class="bar"><i style="width:${g.pct.toFixed(1)}%;background:linear-gradient(90deg,#6D28D9,${g.tier.col})"></i></div>
-    </div>
-  </div>`;
-
-  const mk=(cfg)=>{
+  const rows=RANK_LIFTS.map(cfg=>{
     const b=best1RM(cfg.id);
     const st=rankState(b,cfg.th);
     const ratio=bw>0&&b>0?(cfg.lest?((bw+b)/bw):(b/bw)).toFixed(2)+'× PDC':'';
-    return `<div class="card ${st.i>=6?'hi':''}">
-      <div class="rank-head">
-        <span class="mut">${cfg.title}</span>
-        <span class="rank-badge" style="color:${st.tier.col};border-color:${st.tier.col}55">${ratio||'1RM est.'}</span>
-      </div>
-      <div class="rank-main">
-        <div class="rank-crest" style="border-color:${st.tier.col}55;box-shadow:0 0 14px ${st.tier.glow}">${rankCrestSvg(st.i,st.tier.col)}</div>
-        <div>
-          <div class="rank ${st.i>=6?'titan':''}" style="color:${st.tier.col}">${st.tier.name}${st.div}</div>
-          <div class="rank-sub">${st.nx!==undefined?`Prochain : ${RANK_TIERS[st.i+1].name} (${cfg.lest?'+':''}${st.nx} kg)`:'Rang maximal atteint ★'}</div>
+    const nextStr=st.nx!==undefined?`${RANK_TIERS[st.i+1].name} à ${cfg.lest?'+':''}${st.nx} kg`:'Palier maximal';
+    return `<div class="rank-item">
+      <div class="rank-item-l">
+        <div class="rank-crest sm">${rankCrestSvg(st.i,st.tier.col)}</div>
+        <div style="min-width:0">
+          <div style="font-weight:600;font-size:14px;color:var(--t)">${cfg.title}</div>
+          <div class="mut-sm">${nextStr}${ratio?` · ${ratio}`:''}</div>
         </div>
       </div>
-      <div class="row" style="justify-content:space-between">
-        <b>${cfg.lest?'+':''}${fmtNum(b)} kg</b>
-        <span class="mut-sm">${st.nx!==undefined?'−'+fmtNum(st.need)+' kg':Math.round(st.pct)+'%'}</span>
+      <div class="rank-item-r">
+        <div style="font-size:13.5px;font-weight:600;color:var(--t)">${cfg.lest?'+':''}${fmtNum(b)} kg <span style="color:${st.tier.col};font-weight:500;margin-left:3px">${st.tier.name}${st.div}</span></div>
+        <div class="bar" style="margin:5px 0 0"><i style="width:${st.pct.toFixed(1)}%;background:${st.tier.col}"></i></div>
       </div>
-      <div class="bar"><i style="width:${st.pct.toFixed(1)}%;background:linear-gradient(90deg,#6D28D9,${st.tier.col})"></i></div>
     </div>`;
-  };
-  return globalCard+`<div class="grid-3">${RANK_LIFTS.map(mk).join('')}</div>`;
+  }).join('');
+
+  return `<div class="card rank-card">
+    <div class="rank-global-row">
+      <div class="row" style="gap:12px">
+        <div class="rank-crest">${rankCrestSvg(g.i,g.tier.col)}</div>
+        <div>
+          <div class="eyebrow" style="margin:0">Rang global · Total Big 3</div>
+          <div class="rank" style="color:${g.tier.col}">${g.tier.name}${g.div}</div>
+          <div class="rank-sub"><b style="color:var(--t)">${fmtNum(tot3)} kg</b> cumulés · ${g.nx!==undefined?`+${fmtNum(g.need)} kg pour ${RANK_TIERS[g.i+1].name}`:'Sommet atteint'}</div>
+        </div>
+      </div>
+      <div style="min-width:150px;flex:1 1 170px;max-width:240px">
+        <div class="row" style="justify-content:space-between;font-size:12px">
+          <span class="mut-sm">Progression</span>
+          <b style="color:var(--t)">${Math.round(g.pct)}%</b>
+        </div>
+        <div class="bar"><i style="width:${g.pct.toFixed(1)}%;background:${g.tier.col}"></i></div>
+      </div>
+    </div>
+    <div class="rank-list">${rows}</div>
+  </div>`;
 }
 
 function quickWeight(){
@@ -134,8 +132,8 @@ function quickWeight(){
 function editExoUrl(){
   $('#dlg').innerHTML=`
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <h2 style="margin:0;color:var(--t);font-size:17px;text-transform:none">Lien application EXO</h2>
-      <button class="btn o sm" onclick="$('#dlg').close()">✕</button>
+      <h2 style="margin:0;color:var(--t);font-size:17px">Lien application EXO</h2>
+      <button class="btn ghost sm" onclick="$('#dlg').close()">✕</button>
     </div>
     <div class="mut-sm">Par défaut, le lien ouvre la fiche App Store d’EXO sur iPhone (qui affiche « Ouvrir » si l’app est installée). Tu peux aussi coller un lien Raccourci iOS (ex. <code>shortcuts://run-shortcut?name=EXO</code>).</div>
     <label>URL / schéma</label>
@@ -164,8 +162,8 @@ function render(){
 
   const spotlight=dayExos.slice(0,4).map(ex=>`
     <div class="persp-mini" onclick="openExModal('${ex.id}')" style="cursor:pointer">
-      ${exVisual(ex,{noModal:true,badge:DAYS[dKey]})}
-      <div style="font-size:12.5px;font-weight:700;line-height:1.25">${esc(ex.name)}</div>
+      ${exVisual(ex,{noModal:true})}
+      <div style="font-size:12.5px;font-weight:600;line-height:1.25">${esc(ex.name)}</div>
       <div class="mut-sm">${esc(ex.sets)}</div>
     </div>`).join('');
 
@@ -173,54 +171,59 @@ function render(){
     <div class="hero">
       <div class="hero-top">
         <div>
-          <span class="tag">Programme du jour · ${DAYS[dKey]}</span>
-          <div class="hero-title">${dayExos.length?`${doneCount} / ${dayExos.length} exercices commencés`:'Journée libre / récupération'}</div>
-          <div class="hero-sub">${dayExos.length?'Clique sur un exercice en 3D pour voir ses points clés ou lance ta séance.':'Ajoute une séance libre ou consulte tes progrès.'}</div>
+          <div class="eyebrow">Programme du jour · ${DAYS[dKey]}</div>
+          <div class="hero-title">${dayExos.length?`${doneCount} sur ${dayExos.length} exercices complétés`:'Journée libre · Récupération'}</div>
+          <div class="hero-sub">${dayExos.length?'Touche un modèle 3D pour voir ses repères techniques ou démarre ta séance.':'Programme une séance libre ou consulte l’évolution de tes charges.'}</div>
         </div>
-        <a class="btn" href="training.html#${dKey}">Lancer la séance →</a>
+        <a class="btn" href="training.html#${dKey}">Commencer la séance</a>
       </div>
       <div class="hero-stats">
         <div class="hero-stat"><b>${fmtNum(totalSL)} kg</b><span>Total Big 3 est.</span></div>
         <div class="hero-stat"><b>${tonStr}</b><span>Volume cumulé</span></div>
-        <div class="hero-stat"><b>${lw!==null?lw+' kg':'—'}</b><span>Poids (cible ${tw} kg)</span></div>
-        <div class="hero-stat"><b>${Math.max(0,Math.round(tg.k-t.k))} kcal</b><span>Reste aujourd’hui</span></div>
+        <div class="hero-stat"><b>${lw!==null?lw+' kg':'—'}</b><span>Poids · cible ${tw} kg</span></div>
+        <div class="hero-stat"><b>${Math.max(0,Math.round(tg.k-t.k))} kcal</b><span>Restantes auj.</span></div>
       </div>
     </div>
 
-    <h2>Rangs Streetlifting <span class="row" style="gap:10px"><button class="btn o sm" onclick="openRanksModal()" style="padding:3px 9px;font-size:11px;text-transform:none;letter-spacing:0">Paliers</button><a class="mut-sm" href="stats.html" style="text-decoration:none;text-transform:none;letter-spacing:0">Courbes →</a></span></h2>
+    <h2>
+      <span>Rangs Streetlifting</span>
+      <span class="row" style="gap:12px">
+        <button class="link-btn" onclick="openRanksModal()">Paliers</button>
+        <a href="stats.html">Courbes ›</a>
+      </span>
+    </h2>
     ${ranks()}
 
-    ${dayExos.length?`<h2>Aperçu 3D · ${DAYS[dKey]} <a class="mut-sm" href="training.html#${dKey}" style="text-decoration:none">Tout ouvrir →</a></h2>
+    ${dayExos.length?`<h2><span>Séance du jour · ${DAYS[dKey]}</span><a href="training.html#${dKey}">Tout voir ›</a></h2>
     <div class="persp-strip">${spotlight}</div>`:''}
 
-    <h2>Nutrition du jour <a class="mut-sm" href="nutrition.html" style="text-decoration:none">+ Journal →</a></h2>
+    <h2><span>Nutrition</span><a href="nutrition.html">Journal ›</a></h2>
     <div class="card">
       ${gauges()}
-      <div class="mut" style="margin-top:8px;text-align:center"><b>${Math.round(t.k)}</b> / ${tg.k} kcal consommées</div>
     </div>
 
-    <h2>Poids de corps (cible ${tw} kg)</h2>
+    <h2><span>Poids de corps</span><span class="mut-sm">Cible ${tw} kg</span></h2>
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <span class="mut-sm">${lw!==null?`Dernière pesée : <b>${lw} kg</b> (${w[w.length-1].date})`:'Aucune pesée enregistrée'}</span>
-        <div class="row">
-          <input id="hw" type="number" step="0.1" inputmode="decimal" placeholder="kg" value="${lw??''}" style="width:82px;padding:6px 8px">
-          <button class="btn sm" onclick="quickWeight()">Peser</button>
+        <span class="mut-sm">${lw!==null?`Dernière pesée : <b style="color:var(--t)">${lw} kg</b> (${w[w.length-1].date})`:'Aucune pesée enregistrée'}</span>
+        <div class="row" style="gap:6px">
+          <input id="hw" type="number" step="0.1" inputmode="decimal" placeholder="kg" value="${lw??''}" style="width:78px;padding:6px 8px">
+          <button class="btn o sm" onclick="quickWeight()">Peser</button>
         </div>
       </div>
-      <div style="height:230px"><canvas id="c-w"></canvas></div>
+      <div style="height:220px"><canvas id="c-w"></canvas></div>
     </div>
 
-    <h2>Application externe</h2>
-    <div class="card hi">
+    <h2><span>Raccourci iOS</span></h2>
+    <div class="card">
       <div class="row" style="justify-content:space-between">
         <div>
-          <div style="font-weight:800;font-size:15px">Ouvrir l’application EXO</div>
-          <div class="mut-sm">Lance EXO sur iPhone (App Store → « Ouvrir », ou lien Raccourci iOS personnalisé).</div>
+          <div style="font-weight:600;font-size:14.5px">Application EXO</div>
+          <div class="mut-sm">Ouvre EXO sur iPhone ou ton raccourci personnalisé.</div>
         </div>
         <div class="row" style="gap:6px">
-          <button class="btn o sq" style="width:38px;height:38px;border-radius:11px" onclick="editExoUrl()" title="Configurer le lien EXO" aria-label="Configurer le lien EXO">${IC.edit}</button>
-          <a class="btn" href="${esc(getExoUrl())}" target="_blank" rel="noopener noreferrer">Ouvrir EXO ↗</a>
+          <button class="btn ghost sq" onclick="editExoUrl()" title="Configurer le lien EXO" aria-label="Configurer le lien EXO">${IC.edit}</button>
+          <a class="btn o sm" href="${esc(getExoUrl())}" target="_blank" rel="noopener noreferrer">Ouvrir ↗</a>
         </div>
       </div>
     </div>`;

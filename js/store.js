@@ -24,6 +24,8 @@ function load(){
       const base=def();
       const s=Object.assign(base,parsed);
       s.deletedExos=Array.isArray(parsed.deletedExos)?parsed.deletedExos:[];
+      s.exos=(s.exos||[]).filter(x=>x.id!=='ec');
+      s.logs=(s.logs||[]).filter(l=>l.ex!=='ec');
       P.forEach(p=>{
         if(!s.exos.some(x=>x.id===p.id)&&!s.deletedExos.includes(p.id)){
           s.exos.push({...p,days:[...p.days]});

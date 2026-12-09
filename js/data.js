@@ -5,7 +5,6 @@ const P=[
 ['dips','Dips lestés','lun','lest','pecs','4 × 3–5','3–4 min','Force maximale & surcharge progressive'],
 ['dc','Développé couché barre ou haltères','lun','libre','pecs','3 × 6–8','2–3 min','Force de poussée horizontale & volume pecs'],
 ['smith','Smith Pec (développé guidé)','lun','libre','pecs','3 × 8–10','2–3 min','Surcharge ciblée des pectoraux sur cadre guidé'],
-['ec','Écartés poulie vis-à-vis ou dips PDC','lun','libre','pecs','3 × 10–12','90 s','Congestion & étirement pectoral'],
 ['pecfly','Pec Fly (machine butterfly)','lun','libre','pecs','3 × 10–12','90 s','Isolation pectorale & contraction interne'],
 ['curl','Curl barre EZ (lourd)','lun','libre','bras','4 × 8–10','2 min','Hypertrophie globale du biceps'],
 ['mart','Curl marteau haltères','lun','libre','bras','3 × 10–12','90 s','Brachial & avant-bras (renfort grip)'],

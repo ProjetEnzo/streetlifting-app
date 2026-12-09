@@ -208,7 +208,7 @@ function renderLibItems(){
     const onCur=ds.includes(day);
     const daysLabel=ds.length?ds.map(d=>DAY_SHORT[d]||d).join(', '):'Non planifié';
     return `<div class="lib-item">
-      <div class="lib-thumb">${exSceneSvg(ex.scene||ex.id,ex.grp)}</div>
+      <div class="lib-thumb">${exThumbMarkup(ex)}</div>
       <div style="flex:1;min-width:0">
         <div style="font-weight:600;font-size:13.5px">${esc(ex.name)}</div>
         <div class="mut-sm">${esc(GRP_LABEL[ex.grp]||ex.grp)} · ${esc(ex.sets)}</div>

@@ -193,6 +193,7 @@ nav#nav a:active{opacity:.7}
 button,input,select,textarea{font:inherit;touch-action:manipulation;accent-color:var(--t)}
 input,select,textarea{font-size:16px}
 
+button:focus:not(:focus-visible){outline:none}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
   text-decoration:none;
@@ -412,6 +413,32 @@ input:focus,select:focus{
   background:linear-gradient(135deg, rgba(255,255,255,.05) 0%, transparent 50%);
 }
 
+/* Liftoff-style Anatomical Prototype Card Stage */
+.ex-stage.anat{width:110px;height:126px}
+.ex-stage.anat.lg{width:232px;height:264px}
+.ex-card3d.anat-card{
+  transform:none;
+  background:#020203;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:11px;
+  box-shadow:0 8px 20px rgba(0,0,0,.5);
+}
+.ex-card3d.anat-card img{
+  width:100%;height:100%;display:block;
+  object-fit:contain;padding:3px;
+  user-select:none;-webkit-user-drag:none;
+}
+.anat-muscles{
+  display:flex;flex-direction:column;gap:2.5px;
+  margin-top:5px;font-size:11.5px;color:var(--t2);line-height:1.35;
+}
+.m-grp{display:inline-flex;align-items:center;gap:6px}
+.m-dot{
+  width:6px;height:6px;border-radius:50%;display:inline-block;flex:none;
+}
+.m-dot.pri{background:#D62828}
+.m-dot.sec{background:#36B5E6}
+
 /* Home 3D Spotlight Strip */
 .persp-strip{
   display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:8px;
@@ -585,7 +612,7 @@ canvas{max-height:250px}
   width:40px;height:48px;flex:none;border-radius:7px;
   background:#111114;border:1px solid var(--bd);padding:2px;
 }
-.lib-thumb svg{width:100%;height:100%;display:block}
+.lib-thumb svg,.lib-thumb img{width:100%;height:100%;display:block;object-fit:contain}
 .day-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:4px}
 .day-pill{
   background:var(--card-2);border:1px solid var(--bd);color:var(--t2);
@@ -708,6 +735,8 @@ canvas{max-height:250px}
   /* Exercise cards */
   .ex-top{gap:11px}
   .ex-stage{width:80px;height:94px}
+  .ex-stage.anat{width:96px;height:112px}
+  .ex-stage.anat.lg{width:224px;height:256px}
   .ex-head-row{flex-direction:column;gap:6px}
   .ex-actions{width:100%;justify-content:flex-start}
   .ex-controls{display:flex;flex-wrap:nowrap;gap:6px;width:100%}

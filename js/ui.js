@@ -45,7 +45,7 @@ function renderTopbar(){
   const days=workoutDays().length;
   bar.innerHTML=`<div class="topbar-in">
     <div class="brand">
-      <div class="brand-mark"><img src="assets/icon-192.png?v=13" alt=""></div>
+      <div class="brand-mark"><img src="assets/icon-192.png?v=15" alt=""></div>
       <span>Streetlifting</span>
     </div>
     <div class="top-actions">
